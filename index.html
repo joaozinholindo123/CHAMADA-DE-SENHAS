@@ -632,9 +632,8 @@
         <div class="history-title">Últimas Chamadas</div>
         <ul class="history-list" id="historyList"></ul>
         <div class="remote-hint">
-          1 toque / tecla:<br>
-          <strong>N</strong> = + Normal | <strong>P</strong> = + Preferencial | <strong>R</strong> = Repetir | <strong>F</strong> = Tela Cheia<br>
-          Setas: <strong>↑</strong> Normal | <strong>↓</strong> Preferencial | <strong>→</strong> Repetir | <strong>←</strong> Tela Cheia
+          Mídia: <strong>▶/⏸</strong> Normal | <strong>⏭/⏩</strong> Preferencial | <strong>⏮/⏪/⏹</strong> Repetir<br>
+          Setas: <strong>↑ ↓ ← →</strong> Navegar | <strong>OK/Enter</strong> Acionar | Teclas: <strong>N</strong>, <strong>P</strong>, <strong>R</strong>, <strong>F</strong>
         </div>
       </div>
     </aside>
@@ -1349,19 +1348,34 @@
 
       if (e.key === 'ArrowRight') {
         e.preventDefault();
-        focusButton(document.getElementById('btnRepeat') || buttons[(idx + 1) % buttons.length]);
-        repeatLastTicket();
+        if (bottomBtns.length) {
+          const bIdx = bottomBtns.indexOf(currentFocusedBtn);
+          focusButton(bottomBtns[(bIdx + 1 + bottomBtns.length) % bottomBtns.length]);
+        } else {
+          focusButton(buttons[(idx + 1) % buttons.length]);
+        }
       } else if (e.key === 'ArrowLeft') {
         e.preventDefault();
-        toggleFullscreen();
+        if (bottomBtns.length) {
+          const bIdx = bottomBtns.indexOf(currentFocusedBtn);
+          focusButton(bottomBtns[(bIdx - 1 + bottomBtns.length) % bottomBtns.length]);
+        } else {
+          focusButton(buttons[(idx - 1 + buttons.length) % buttons.length]);
+        }
       } else if (e.key === 'ArrowUp') {
         e.preventDefault();
-        focusButton(document.getElementById('btnNormal') || (topBtns.length ? topBtns[0] : buttons[0]));
-        callTicket('N');
+        if (topBtns.length) {
+          focusButton(topBtns[0]);
+        } else {
+          focusButton(buttons[(idx - 1 + buttons.length) % buttons.length]);
+        }
       } else if (e.key === 'ArrowDown') {
         e.preventDefault();
-        focusButton(document.getElementById('btnPref') || (bottomBtns.length ? bottomBtns[0] : buttons[0]));
-        callTicket('P');
+        if (bottomBtns.length) {
+          focusButton(bottomBtns[0]);
+        } else {
+          focusButton(buttons[(idx + 1) % buttons.length]);
+        }
       } else if (e.key === 'Enter') {
         if (document.activeElement && document.activeElement.tagName === 'BUTTON') {
           return;
