@@ -218,7 +218,7 @@
       border-top: 1px solid #2e2e2e;
     }
 
-    /* Footer / Letreiro */
+    /* Footer / Letreiro em Loop Contínuo */
     footer {
       height: 60px;
       background-color: #000000;
@@ -230,28 +230,35 @@
       align-items: center;
     }
 
-    .ticker-text {
-      display: inline-block;
-      padding-left: 100%;
+    .ticker-track {
+      display: inline-flex;
+      align-items: center;
+      will-change: transform;
+    }
+
+    .ticker-item {
       font-size: 1.5rem;
       font-weight: bold;
       color: var(--accent-gold);
       text-transform: uppercase;
-      will-change: transform;
+      padding-right: 80px;
     }
 
-    .speed-slow {
-      animation: ticker 28s linear infinite;
+    .ticker-track.speed-slow {
+      animation: tickerLoop 20s linear infinite;
     }
 
-    .speed-fast {
-      animation: ticker 14s linear infinite;
+    .ticker-track.speed-fast {
+      animation: tickerLoop 11s linear infinite;
+    }
+
+    .ticker-track.speed-fast .ticker-item {
       color: #ffffff;
     }
 
-    @keyframes ticker {
+    @keyframes tickerLoop {
       0% { transform: translate3d(0, 0, 0); }
-      100% { transform: translate3d(-100%, 0, 0); }
+      100% { transform: translate3d(-50%, 0, 0); }
     }
   </style>
 </head>
@@ -295,9 +302,7 @@
 
   <!-- Rodapé / Letreiro -->
   <footer>
-    <div class="ticker-text speed-slow" id="tickerText">
-      ✂️💈 BEM-VINDO À BARBEARIA LC DO CORTE! 🎟️ PEÇA A SENHA COM O BARBEIRO E AGUARDE A SUA VEZ. 🙏 OBRIGADO PELA COMPREENSÃO! ✂️
-    </div>
+    <div class="ticker-track speed-slow" id="tickerTrack"></div>
   </footer>
 
   <!-- Áudio Local -->
@@ -309,6 +314,7 @@
     let lastTicket = null;
     let hideTimer = null;
     let currentFocusedBtn = null;
+    let voiceTimer = null;
 
     const defaultMsg = "✂️💈 BEM-VINDO À BARBEARIA LC DO CORTE! 🎟️ PEÇA A SENHA COM O BARBEIRO E AGUARDE A SUA VEZ. 🙏 OBRIGADO PELA COMPREENSÃO! ✂️";
 
@@ -444,7 +450,7 @@
         audio.play().catch(() => {});
       }
 
-      speakTicket(ticketCode);
+      speakTicket(ticketCode, typeText);
       updateTicker(`📢📢 ATENÇÃO: SENHA ${typeText} ${ticketCode}, DIRIGIR-SE À BANCADA 💈✂️`, true);
 
       if (addToHistoryList) {
@@ -460,30 +466,66 @@
       }, 30000);
     }
 
-    // --- Falar a Senha ---
-    function speakTicket(code) {
-      if ('speechSynthesis' in window) {
-        try {
-          window.speechSynthesis.cancel();
-          const spacedCode = code.split('').join(' ');
-          const message = new SpeechSynthesisUtterance(`Senha, ${spacedCode}`);
-          message.lang = 'pt-BR';
-          message.rate = 0.72;
-
-          setTimeout(() => {
-            window.speechSynthesis.speak(message);
-          }, 1100);
-        } catch (e) {}
-      }
+    // --- Falar a Senha (Síntese de Voz / Google pt-BR) ---
+    function pickPtBrVoice() {
+      if (!('speechSynthesis' in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      return (
+        voices.find((v) => /google/i.test(v.name) && /pt[-_]?br/i.test(v.lang)) ||
+        voices.find((v) => /pt[-_]?br/i.test(v.lang)) ||
+        voices.find((v) => /^pt/i.test(v.lang)) ||
+        null
+      );
     }
 
-    // --- Atualizar Letreiro Dinâmico ---
+    function speakTicket(code, typeText) {
+      if (!('speechSynthesis' in window)) return;
+
+      clearTimeout(voiceTimer);
+      try {
+        window.speechSynthesis.cancel();
+      } catch (e) {}
+
+      voiceTimer = setTimeout(() => {
+        try {
+          const spacedCode = String(code).split('').join(' ');
+          const utterance = new SpeechSynthesisUtterance(`Senha ${typeText.toLowerCase()}, ${spacedCode}`);
+          utterance.lang = 'pt-BR';
+          utterance.rate = 0.72;
+
+          const voice = pickPtBrVoice();
+          if (voice) {
+            utterance.voice = voice;
+          }
+
+          window.speechSynthesis.speak(utterance);
+        } catch (e) {}
+      }, 1100);
+    }
+
+    if ('speechSynthesis' in window && typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
+      window.speechSynthesis.onvoiceschanged = () => {
+        pickPtBrVoice();
+      };
+    }
+
+    // --- Atualizar Letreiro em Loop Contínuo ---
     function updateTicker(text, isFast) {
-      const ticker = document.getElementById('tickerText');
-      ticker.style.animation = 'none';
-      void ticker.offsetHeight;
-      ticker.textContent = text;
-      ticker.className = 'ticker-text ' + (isFast ? 'speed-fast' : 'speed-slow');
+      const track = document.getElementById('tickerTrack');
+      track.className = 'ticker-track';
+      track.style.animation = 'none';
+      track.innerHTML = '';
+
+      for (let i = 0; i < 4; i++) {
+        const span = document.createElement('span');
+        span.className = 'ticker-item';
+        span.textContent = text;
+        track.appendChild(span);
+      }
+
+      void track.offsetWidth;
+      track.style.animation = '';
+      track.className = 'ticker-track ' + (isFast ? 'speed-fast' : 'speed-slow');
     }
 
     // --- Histórico de Atendimentos ---
@@ -554,6 +596,7 @@
     });
 
     window.addEventListener('load', () => {
+      updateTicker(defaultMsg, false);
       applyFocus(document.getElementById('btnNormal'));
     });
   </script>
