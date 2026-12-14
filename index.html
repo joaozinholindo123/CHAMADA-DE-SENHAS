@@ -296,12 +296,12 @@
   <!-- Rodapé / Letreiro -->
   <footer>
     <div class="ticker-text speed-slow" id="tickerText">
-      BEM-VINDO À BARBEARIA LC DO CORTE! PEÇA A SENHA COM O BARBEIRO E AGUARDE A SUA VEZ. OBRIGADO PELA COMPREENSÃO!
+      ✂️💈 BEM-VINDO À BARBEARIA LC DO CORTE! 🎟️ PEÇA A SENHA COM O BARBEIRO E AGUARDE A SUA VEZ. 🙏 OBRIGADO PELA COMPREENSÃO! ✂️
     </div>
   </footer>
 
   <!-- Áudio Local -->
-  <audio id="dingDong" src="sinal.wav" preload="auto"></audio>
+  <audio id="dingDong" src="som.mp3" preload="auto"></audio>
 
   <script>
     let normalSeq = 0;
@@ -310,7 +310,7 @@
     let hideTimer = null;
     let currentFocusedBtn = null;
 
-    const defaultMsg = "BEM-VINDO À BARBEARIA LC DO CORTE! PEÇA A SENHA COM O BARBEIRO E AGUARDE A SUA VEZ. OBRIGADO PELA COMPREENSÃO!";
+    const defaultMsg = "✂️💈 BEM-VINDO À BARBEARIA LC DO CORTE! 🎟️ PEÇA A SENHA COM O BARBEIRO E AGUARDE A SUA VEZ. 🙏 OBRIGADO PELA COMPREENSÃO! ✂️";
 
     function getVisibleButtons() {
       return Array.from(document.querySelectorAll('button')).filter((btn) => {
@@ -445,7 +445,7 @@
       }
 
       speakTicket(ticketCode);
-      updateTicker(`📢📢 ATENÇÃO: SENHA ${typeText} ${ticketCode}, DIRIGIR-SE À BANCADA`, true);
+      updateTicker(`📢📢 ATENÇÃO: SENHA ${typeText} ${ticketCode}, DIRIGIR-SE À BANCADA 💈✂️`, true);
 
       if (addToHistoryList) {
         addHistory(ticketCode, typeText);
