@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Painel de Chamadas - Barbearia LC do Corte</title>
+  <title>Painel de Chamadas - Barbearia LC do Corte (Fire Stick)</title>
   <style>
     :root {
       --bg-dark: #121212;
@@ -19,12 +19,13 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: 'Segoe UI', Roboto, sans-serif;
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
     }
 
     body {
       background-color: var(--bg-dark);
       color: var(--text-white);
+      width: 100vw;
       height: 100vh;
       display: flex;
       flex-direction: column;
@@ -33,50 +34,54 @@
 
     /* Cabeçalho */
     header {
-      height: 60px;
+      height: 64px;
       background-color: #080808;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 0 20px;
+      padding: 0 24px;
       border-bottom: 2px solid var(--accent-gold);
-      z-index: 10;
     }
 
     .time-display {
-      font-size: 1.8rem;
+      font-size: 2rem;
       font-weight: bold;
       color: var(--accent-gold);
+      letter-spacing: 1px;
     }
 
     .header-right {
       display: flex;
       align-items: center;
-      gap: 15px;
+      gap: 16px;
     }
 
     .date-display {
-      font-size: 1.1rem;
+      font-size: 1.2rem;
       color: var(--text-gray);
     }
 
-    .btn-header {
+    .nav-btn {
       background: #2a2a2a;
-      color: white;
-      border: 1px solid #444;
-      padding: 8px 12px;
-      border-radius: 5px;
+      color: #ffffff;
+      border: 3px solid #555;
+      padding: 8px 16px;
+      border-radius: 6px;
       cursor: pointer;
-      transition: 0.2s;
       font-weight: bold;
+      font-size: 1rem;
     }
 
-    .btn-header:hover {
+    .nav-btn:hover,
+    .nav-btn:focus,
+    .nav-btn.tv-focused {
       background: var(--accent-gold);
-      color: black;
+      color: #000000;
+      border-color: #ffffff;
+      outline: none;
+      transform: scale(1.05);
     }
 
-    /* Oculta botão em Tela Cheia */
     body:fullscreen #btnFullscreen,
     body:-webkit-full-screen #btnFullscreen {
       display: none !important;
@@ -86,46 +91,37 @@
     main {
       flex: 1;
       display: flex;
-      height: calc(100vh - 120px);
+      height: calc(100vh - 124px);
     }
 
     /* Painel Principal de Senhas */
     .call-panel {
-      flex: 1.3;
-      background-color: var(--bg-dark);
-      padding: 25px;
+      flex: 1.35;
+      padding: 24px;
       display: flex;
       flex-direction: column;
       gap: 20px;
     }
 
-    /* Display Senha Atual */
     .current-call {
       background: var(--card-bg);
       border-radius: 12px;
-      padding: 25px;
+      padding: 24px;
       text-align: center;
-      border: 2px solid #333;
+      border: 3px solid #333;
       flex: 1;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
     }
 
     .current-call.active {
       border-color: var(--accent-gold);
-      animation: pulse 1.5s infinite;
-    }
-
-    @keyframes pulse {
-      0% { box-shadow: 0 0 0 0 rgba(255, 183, 3, 0.4); }
-      70% { box-shadow: 0 0 0 15px rgba(255, 183, 3, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(255, 183, 3, 0); }
+      background-color: #252218;
     }
 
     .current-title {
-      font-size: 1.3rem;
+      font-size: 1.4rem;
       color: var(--text-gray);
       text-transform: uppercase;
       letter-spacing: 2px;
@@ -133,10 +129,10 @@
     }
 
     .current-ticket {
-      font-size: 6.5rem;
+      font-size: 7rem;
       font-weight: 800;
       color: var(--accent-gold);
-      line-height: 1.1;
+      line-height: 1.05;
     }
 
     .ticket-normal { color: var(--normal-color); }
@@ -145,39 +141,47 @@
     /* Controles de Atendimento */
     .controls {
       display: flex;
-      gap: 15px;
+      gap: 14px;
     }
 
     .btn-call {
       flex: 1;
-      padding: 18px;
-      font-size: 1.2rem;
+      padding: 20px 14px;
+      font-size: 1.25rem;
       font-weight: bold;
-      border: none;
+      border: 4px solid transparent;
       border-radius: 8px;
       cursor: pointer;
-      color: white;
-      transition: transform 0.1s;
+      color: #ffffff;
     }
 
-    .btn-call:active { transform: scale(0.98); }
+    .btn-call:hover,
+    .btn-call:focus,
+    .btn-call.tv-focused {
+      border-color: var(--accent-gold);
+      outline: none;
+      transform: scale(1.04);
+      filter: brightness(1.18);
+    }
+
     .btn-normal { background-color: var(--normal-color); }
     .btn-pref { background-color: var(--pref-color); }
+    .btn-repeat { background-color: #3a3a3a; }
 
     /* Histórico Lateral */
     .history-panel {
-      flex: 0.7;
+      flex: 0.65;
       background: var(--card-bg);
-      margin: 25px 25px 25px 0;
+      margin: 24px 24px 24px 0;
       border-radius: 12px;
       padding: 20px;
-      border: 1px solid #333;
+      border: 2px solid #333;
       display: flex;
       flex-direction: column;
     }
 
     .history-title {
-      font-size: 1.1rem;
+      font-size: 1.15rem;
       color: var(--text-gray);
       margin-bottom: 12px;
       border-bottom: 1px solid #333;
@@ -205,10 +209,19 @@
       font-weight: bold;
     }
 
+    .remote-hint {
+      margin-top: auto;
+      padding-top: 12px;
+      font-size: 0.85rem;
+      color: #9e9e9e;
+      line-height: 1.45;
+      border-top: 1px solid #2e2e2e;
+    }
+
     /* Footer / Letreiro */
     footer {
       height: 60px;
-      background-color: #000;
+      background-color: #000000;
       border-top: 2px solid var(--accent-gold);
       overflow: hidden;
       white-space: nowrap;
@@ -224,16 +237,16 @@
       font-weight: bold;
       color: var(--accent-gold);
       text-transform: uppercase;
+      will-change: transform;
     }
 
-    /* Animações do Letreiro */
     .speed-slow {
-      animation: ticker 25s linear infinite;
+      animation: ticker 28s linear infinite;
     }
 
     .speed-fast {
-      animation: ticker 12s linear infinite;
-      color: #fff;
+      animation: ticker 14s linear infinite;
+      color: #ffffff;
     }
 
     @keyframes ticker {
@@ -249,7 +262,7 @@
     <div class="time-display" id="clock">00:00:00</div>
     <div class="header-right">
       <div class="date-display" id="date">--/--/----</div>
-      <button class="btn-header" id="btnFullscreen" onclick="toggleFullscreen()">🗖 Maximizar</button>
+      <button class="nav-btn" id="btnFullscreen" data-nav-row="top" onclick="toggleFullscreen()">🗖 Maximizar</button>
     </div>
   </header>
 
@@ -257,25 +270,26 @@
   <main>
     <!-- Painel Principal de Senhas e Controles -->
     <section class="call-panel">
-      <!-- Display Principal -->
       <div class="current-call" id="callCard">
         <div class="current-title">Senha Atual</div>
         <div class="current-ticket" id="currentTicket">---</div>
       </div>
 
-      <!-- Botões para Chamada -->
       <div class="controls">
-        <button class="btn-call btn-normal" onclick="callTicket('N')">+ Normal</button>
-        <button class="btn-call btn-pref" onclick="callTicket('P')">+ Preferencial</button>
+        <button class="btn-call btn-normal" id="btnNormal" data-nav-row="bottom" onclick="callTicket('N')">+ Normal</button>
+        <button class="btn-call btn-pref" id="btnPref" data-nav-row="bottom" onclick="callTicket('P')">+ Preferencial</button>
+        <button class="btn-call btn-repeat" id="btnRepeat" data-nav-row="bottom" onclick="repeatLastTicket()">🔁 Repetir</button>
       </div>
     </section>
 
     <!-- Histórico -->
     <aside class="history-panel">
       <div class="history-title">Últimas Chamadas</div>
-      <ul class="history-list" id="historyList">
-        <!-- Histórico dinâmico -->
-      </ul>
+      <ul class="history-list" id="historyList"></ul>
+      <div class="remote-hint">
+        Controle Fire Stick:<br>
+        Setas ↑ ↓ ← →: navegar | Botão central: confirmar
+      </div>
     </aside>
   </main>
 
@@ -290,23 +304,107 @@
   <audio id="dingDong" src="sinal.wav" preload="auto"></audio>
 
   <script>
-    // --- Variáveis de Estado ---
     let normalSeq = 0;
     let prefSeq = 0;
+    let lastTicket = null;
     let hideTimer = null;
+    let currentFocusedBtn = null;
 
     const defaultMsg = "BEM-VINDO À BARBEARIA LC DO CORTE! PEÇA A SENHA COM O BARBEIRO E AGUARDE A SUA VEZ. OBRIGADO PELA COMPREENSÃO!";
 
-    // --- Relógio e Data ---
-    function updateClock() {
-      const now = new Date();
-      document.getElementById('clock').textContent = now.toLocaleTimeString('pt-BR');
-
-      const options = { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' };
-      document.getElementById('date').textContent = now.toLocaleDateString('pt-BR', options);
+    function getVisibleButtons() {
+      return Array.from(document.querySelectorAll('button')).filter((btn) => {
+        const style = window.getComputedStyle(btn);
+        return style.display !== 'none' && style.visibility !== 'hidden' && !btn.disabled;
+      });
     }
-    setInterval(updateClock, 1000);
+
+    function applyFocus(btn) {
+      const visible = getVisibleButtons();
+      if (!visible.length) return;
+      const target = visible.includes(btn) ? btn : visible[0];
+
+      visible.forEach((b) => b.classList.remove('tv-focused'));
+      target.classList.add('tv-focused');
+      currentFocusedBtn = target;
+      target.focus();
+    }
+
+    function moveFocusByArrow(direction) {
+      const visible = getVisibleButtons();
+      if (!visible.length) return;
+
+      const active = visible.includes(document.activeElement)
+        ? document.activeElement
+        : (visible.includes(currentFocusedBtn) ? currentFocusedBtn : visible[0]);
+
+      const topButtons = visible.filter((b) => b.dataset.navRow === 'top');
+      const bottomButtons = visible.filter((b) => b.dataset.navRow === 'bottom');
+      const isInTop = topButtons.includes(active);
+      const isInBottom = bottomButtons.includes(active);
+
+      if (direction === 'ArrowRight' || direction === 'ArrowLeft') {
+        const row = isInTop ? topButtons : bottomButtons;
+        if (!row.length) return;
+        const idx = row.indexOf(active);
+        const step = direction === 'ArrowRight' ? 1 : -1;
+        const nextIdx = ((idx + step) + row.length) % row.length;
+        applyFocus(row[nextIdx]);
+        return;
+      }
+
+      if (direction === 'ArrowUp') {
+        if (isInBottom && topButtons.length) {
+          applyFocus(topButtons[0]);
+        } else if (!isInTop && topButtons.length) {
+          applyFocus(topButtons[0]);
+        }
+        return;
+      }
+
+      if (direction === 'ArrowDown') {
+        if (isInTop && bottomButtons.length) {
+          applyFocus(bottomButtons[0]);
+        } else if (!isInBottom && bottomButtons.length) {
+          applyFocus(bottomButtons[0]);
+        }
+      }
+    }
+
+    function pad2(n) {
+      return n < 10 ? '0' + n : String(n);
+    }
+
+    // --- Relógio e Data (compatível com Fire TV Stick / WebView) ---
+    function updateClock() {
+      try {
+        const now = new Date();
+        const clockEl = document.getElementById('clock');
+        const dateEl = document.getElementById('date');
+
+        const hh = pad2(now.getHours());
+        const mm = pad2(now.getMinutes());
+        const ss = pad2(now.getSeconds());
+
+        if (clockEl) {
+          clockEl.textContent = `${hh}:${mm}:${ss}`;
+        }
+
+        if (dateEl) {
+          const dias = ['dom.', 'seg.', 'ter.', 'qua.', 'qui.', 'sex.', 'sáb.'];
+          const diaSemana = dias[now.getDay()] || '';
+          const dia = pad2(now.getDate());
+          const mes = pad2(now.getMonth() + 1);
+          const ano = now.getFullYear();
+          dateEl.textContent = `${diaSemana} ${dia}/${mes}/${ano}`;
+        }
+      } catch (err) {
+        // Mantém o último horário válido sem travar o loop
+      }
+    }
+
     updateClock();
+    setInterval(updateClock, 1000);
 
     // --- Sistema de Chamada de Senha ---
     function callTicket(type) {
@@ -323,9 +421,141 @@
         typeText = "PREFERENCIAL";
       }
 
-      // 1. Atualiza Display Principal
+      lastTicket = { code: ticketCode, type: type, typeText: typeText };
+      triggerCallUI(ticketCode, type, typeText, true);
+    }
+
+    function repeatLastTicket() {
+      if (!lastTicket) return;
+      triggerCallUI(lastTicket.code, lastTicket.type, lastTicket.typeText, false);
+    }
+
+    function triggerCallUI(ticketCode, type, typeText, addToHistoryList) {
       const ticketElem = document.getElementById('currentTicket');
       const cardElem = document.getElementById('callCard');
 
       ticketElem.textContent = ticketCode;
-      ticketElem.className = "current-
+      ticketElem.className = "current-ticket " + (type === 'N' ? 'ticket-normal' : 'ticket-pref');
+      cardElem.classList.add('active');
+
+      const audio = document.getElementById('dingDong');
+      if (audio) {
+        audio.currentTime = 0;
+        audio.play().catch(() => {});
+      }
+
+      speakTicket(ticketCode);
+      updateTicker(`📢📢 ATENÇÃO: SENHA ${typeText} ${ticketCode}, DIRIGIR-SE À BANCADA`, true);
+
+      if (addToHistoryList) {
+        addHistory(ticketCode, typeText);
+      }
+
+      clearTimeout(hideTimer);
+      hideTimer = setTimeout(() => {
+        ticketElem.textContent = "---";
+        ticketElem.className = "current-ticket";
+        cardElem.classList.remove('active');
+        updateTicker(defaultMsg, false);
+      }, 30000);
+    }
+
+    // --- Falar a Senha ---
+    function speakTicket(code) {
+      if ('speechSynthesis' in window) {
+        try {
+          window.speechSynthesis.cancel();
+          const spacedCode = code.split('').join(' ');
+          const message = new SpeechSynthesisUtterance(`Senha, ${spacedCode}`);
+          message.lang = 'pt-BR';
+          message.rate = 0.72;
+
+          setTimeout(() => {
+            window.speechSynthesis.speak(message);
+          }, 1100);
+        } catch (e) {}
+      }
+    }
+
+    // --- Atualizar Letreiro Dinâmico ---
+    function updateTicker(text, isFast) {
+      const ticker = document.getElementById('tickerText');
+      ticker.style.animation = 'none';
+      void ticker.offsetHeight;
+      ticker.textContent = text;
+      ticker.className = 'ticker-text ' + (isFast ? 'speed-fast' : 'speed-slow');
+    }
+
+    // --- Histórico de Atendimentos ---
+    function addHistory(code, type) {
+      const historyList = document.getElementById('historyList');
+      const li = document.createElement('li');
+      li.className = 'history-item';
+
+      const now = new Date();
+      const time = `${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
+
+      li.innerHTML = `<span>${code} <small>(${type})</small></span> <span style="color:#888; font-size: 0.95rem">${time}</span>`;
+
+      historyList.insertBefore(li, historyList.firstChild);
+
+      while (historyList.children.length > 5) {
+        historyList.removeChild(historyList.lastChild);
+      }
+    }
+
+    // --- Tela Cheia ---
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else if (document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    document.addEventListener('fullscreenchange', () => {
+      setTimeout(() => {
+        applyFocus(document.getElementById('btnNormal'));
+      }, 60);
+    });
+
+    // --- Eventos de Controle Remoto (Fire Stick) ---
+    document.addEventListener('keydown', (event) => {
+      switch (event.key) {
+        case 'ArrowUp':
+        case 'ArrowDown':
+        case 'ArrowLeft':
+        case 'ArrowRight':
+          event.preventDefault();
+          moveFocusByArrow(event.key);
+          break;
+        case 'Enter':
+        case 'Select':
+          if (currentFocusedBtn) {
+            event.preventDefault();
+            currentFocusedBtn.click();
+          }
+          break;
+        case 'MediaPlayPause':
+          event.preventDefault();
+          callTicket('N');
+          break;
+        case 'MediaTrackNext':
+        case 'MediaFastForward':
+          event.preventDefault();
+          callTicket('P');
+          break;
+        case 'MediaTrackPrevious':
+        case 'MediaRewind':
+          event.preventDefault();
+          repeatLastTicket();
+          break;
+      }
+    });
+
+    window.addEventListener('load', () => {
+      applyFocus(document.getElementById('btnNormal'));
+    });
+  </script>
+</body>
+</html>
