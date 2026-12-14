@@ -300,63 +300,129 @@
       border-top: 1px solid #2e2e2e;
     }
 
-    /* Footer / Letreiro em Loop Contínuo */
-    footer {
-      height: 60px;
-      background-color: #000000;
-      border-top: 2px solid var(--accent-gold);
-      overflow: hidden;
-      white-space: nowrap;
-      position: relative;
-      display: flex;
-      align-items: center;
-      flex-shrink: 0;
-    }
+    @media (max-width: 900px) {
+      body.panel-mode {
+        height: 100dvh;
+        overflow: hidden;
+      }
 
-    .ticker-track {
-      display: inline-flex;
-      align-items: center;
-      will-change: transform;
-    }
+      header {
+        height: 52px;
+        padding: 0 12px;
+      }
 
-    .ticker-item {
-      font-size: 1.5rem;
-      font-weight: bold;
-      color: var(--accent-gold);
-      text-transform: uppercase;
-      padding-right: 80px;
-    }
+      .time-display {
+        font-size: 1.25rem;
+      }
 
-    .ticker-track.speed-slow {
-      animation: tickerLoop 20s linear infinite;
-    }
+      .date-display {
+        font-size: 0.82rem;
+      }
 
-    .ticker-track.speed-fast {
-      animation: tickerLoop 11s linear infinite;
-    }
+      .nav-btn {
+        padding: 6px 10px;
+        font-size: 0.8rem;
+      }
 
-    .ticker-track.speed-fast .ticker-item {
-      color: #ffffff;
-    }
+      main.panel-layout {
+        flex-direction: column;
+        gap: 8px;
+        overflow: hidden;
+      }
 
-    @keyframes tickerLoop {
-      0% { transform: translate3d(0, 0, 0); }
-      100% { transform: translate3d(-50%, 0, 0); }
+      .call-panel {
+        flex: 1.1;
+        padding: 10px 12px 4px 12px;
+        gap: 8px;
+      }
+
+      .current-call {
+        padding: 10px;
+      }
+
+      .current-title {
+        font-size: 0.9rem;
+        margin-bottom: 4px;
+      }
+
+      .current-ticket {
+        font-size: 3.3rem;
+      }
+
+      .btn-call {
+        padding: 12px 8px;
+        font-size: 0.92rem;
+      }
+
+      .side-panel {
+        flex: 0.9;
+        padding: 0 12px 6px 12px;
+        gap: 8px;
+        overflow: hidden;
+      }
+
+      .qr-box {
+        padding: 8px 10px;
+        gap: 10px;
+      }
+
+      .qr-canvas-wrap {
+        min-width: 82px;
+        min-height: 82px;
+        padding: 4px;
+      }
+
+      .qr-info h2 {
+        font-size: 0.82rem;
+        margin-bottom: 2px;
+      }
+
+      .qr-info p,
+      .qr-url-preview {
+        display: none;
+      }
+
+      .history-panel {
+        padding: 8px 10px;
+      }
+
+      .history-title {
+        font-size: 0.82rem;
+        margin-bottom: 6px;
+        padding-bottom: 4px;
+      }
+
+      .history-item {
+        padding: 6px 10px;
+        font-size: 0.95rem;
+      }
+
+      .remote-hint {
+        display: none;
+      }
+
+      footer {
+        height: 44px;
+      }
+
+      .ticker-item {
+        font-size: 1.05rem;
+        padding-right: 48px;
+      }
     }
 
     /* Tela Exclusiva do Cliente no Celular */
     .mobile-view {
       display: none;
       flex: 1;
-      width: 100%;
-      justify-content: center;
+      padding: 20px 16px;
       align-items: center;
-      padding: 20px;
+      justify-content: center;
+      background: radial-gradient(circle at top, #231e10 0%, var(--bg-dark) 68%);
     }
 
-    body.mobile-mode header,
-    body.mobile-mode main.panel-layout,
-    body.mobile-mode footer {
+    body.mobile-mode .panel-layout,
+    body.mobile-mode .firebase-banner {
       display: none !important;
     }
 
@@ -366,139 +432,158 @@
 
     .mobile-card {
       width: 100%;
-      max-width: 420px;
+      max-width: 430px;
       background: var(--card-bg);
-      border: 3px solid var(--accent-gold);
+      border: 2px solid var(--accent-gold);
       border-radius: 18px;
-      padding: 28px 22px;
+      padding: 24px 20px;
       text-align: center;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
     }
 
     .mobile-shop-name {
-      font-size: 1.1rem;
+      font-size: 1.15rem;
       font-weight: 800;
       color: var(--accent-gold);
-      letter-spacing: 1px;
-      margin-bottom: 10px;
+      letter-spacing: 0.5px;
     }
 
     .mobile-label {
-      font-size: 0.95rem;
-      color: var(--text-gray);
+      font-size: 0.85rem;
       text-transform: uppercase;
       letter-spacing: 1.5px;
+      color: var(--text-gray);
     }
 
     .mobile-ticket-number {
-      font-size: 4.8rem;
+      font-size: 4.5rem;
       font-weight: 900;
       line-height: 1.05;
-      margin: 10px 0;
+      color: var(--accent-gold);
+      padding: 8px 0;
     }
 
     .mobile-type-pill {
       display: inline-block;
+      align-self: center;
       padding: 6px 14px;
       border-radius: 999px;
-      font-size: 0.95rem;
+      font-size: 0.85rem;
       font-weight: 800;
-      margin-bottom: 16px;
+      letter-spacing: 1px;
     }
 
     .mobile-called-alert {
-      background: rgba(34, 197, 94, 0.16);
-      border: 2px solid #22c55e;
-      color: #86efac;
-      border-radius: 12px;
-      padding: 12px 14px;
-      font-weight: 800;
-      font-size: 1rem;
-      margin-bottom: 14px;
       display: none;
+      background: linear-gradient(90deg, #b45309, #d97706);
+      color: #ffffff;
+      border: 2px solid #fde68a;
+      border-radius: 12px;
+      padding: 12px;
+      font-weight: 900;
+      font-size: 0.95rem;
+      animation: pulseAlert 1s infinite alternate;
+    }
+
+    @keyframes pulseAlert {
+      from { transform: scale(0.99); }
+      to { transform: scale(1.02); }
     }
 
     .mobile-meta {
-      background: #171717;
-      border: 1px solid #2f2f2f;
+      background: #141414;
+      border: 1px solid #2e2e2e;
       border-radius: 12px;
-      padding: 12px;
-      font-size: 0.92rem;
-      color: #e0e0e0;
+      padding: 12px 14px;
+      text-align: left;
       display: flex;
       flex-direction: column;
       gap: 6px;
-      margin-bottom: 14px;
+      font-size: 0.92rem;
+      color: #e5e7eb;
     }
 
     .mobile-notice {
-      font-size: 0.9rem;
-      color: #cccccc;
+      font-size: 0.88rem;
+      color: #cbd5e1;
       line-height: 1.45;
-      background: #272727;
-      padding: 12px;
-      border-radius: 12px;
-      margin-bottom: 16px;
+      background: rgba(255, 183, 3, 0.08);
+      border-radius: 10px;
+      padding: 10px 12px;
     }
 
     .mobile-actions {
       display: flex;
       flex-direction: column;
       gap: 10px;
+      margin-top: 4px;
     }
 
     .mobile-new-ticket-btn {
       width: 100%;
       padding: 14px 16px;
-      border-radius: 12px;
-      border: 2px solid var(--accent-gold);
-      background: rgba(255, 183, 3, 0.16);
-      color: var(--accent-gold);
+      border-radius: 10px;
+      border: none;
+      background: var(--accent-gold);
+      color: #111111;
       font-size: 1rem;
       font-weight: 800;
       cursor: pointer;
     }
 
-    .mobile-new-ticket-btn:hover {
-      background: var(--accent-gold);
-      color: #000000;
-    }
-
     .mobile-back-btn {
       width: 100%;
-      padding: 12px 16px;
-      border-radius: 12px;
+      padding: 11px 14px;
+      border-radius: 10px;
       border: 1px solid #444;
-      background: #2a2a2a;
-      color: #ffffff;
-      font-size: 0.95rem;
+      background: #262626;
+      color: #f3f4f6;
+      font-size: 0.9rem;
       font-weight: 700;
       cursor: pointer;
     }
 
-    .mobile-back-btn:hover {
-      background: var(--accent-gold);
-      color: #000000;
-      border-color: var(--accent-gold);
+    /* Rodapé / Letreiro em Loop Contínuo */
+    footer {
+      height: 54px;
+      background-color: #080808;
+      border-top: 2px solid var(--accent-gold);
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      flex-shrink: 0;
     }
 
-    @media (max-width: 900px) {
-      body.panel-mode {
-        height: auto;
-        overflow-y: auto;
-      }
+    .ticker-track {
+      display: flex;
+      white-space: nowrap;
+      will-change: transform;
+      animation: ticker-scroll 28s linear infinite;
+    }
 
-      main.panel-layout {
-        flex-direction: column;
-      }
+    .ticker-track.speed-slow {
+      animation-duration: 32s;
+    }
 
-      .side-panel {
-        padding: 0 24px 20px 24px;
-      }
+    .ticker-track.speed-fast {
+      animation-duration: 14s;
+    }
 
-      .current-ticket {
-        font-size: 4.5rem;
-      }
+    .ticker-item {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--accent-gold);
+      padding-right: 64px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    @keyframes ticker-scroll {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(-50%, 0, 0); }
     }
   </style>
 </head>
@@ -547,8 +632,9 @@
         <div class="history-title">Últimas Chamadas</div>
         <ul class="history-list" id="historyList"></ul>
         <div class="remote-hint">
-          Controle Fire Stick:<br>
-          Setas ↑ ↓ ← →: navegar | Botão central: confirmar
+          1 toque / tecla:<br>
+          <strong>N</strong> = + Normal | <strong>P</strong> = + Preferencial | <strong>R</strong> = Repetir | <strong>F</strong> = Tela Cheia<br>
+          Setas: <strong>↑</strong> Normal | <strong>↓</strong> Preferencial | <strong>→</strong> Repetir | <strong>←</strong> Tela Cheia
         </div>
       </div>
     </aside>
@@ -802,19 +888,29 @@
       const timeStr = getCurrentFormattedTime();
 
       if (firebaseReady && db) {
-        const counterRef = db.ref(`barbearia_lc_do_corte/counters/${counterKey}`);
-        const txResult = await counterRef.transaction((current) => (Number(current) || 0) + 1);
-        const nextNum = Number(txResult.snapshot.val()) || 1;
-        const code = prefix + String(nextNum).padStart(3, '0');
-        const ticketRecord = {
-          code,
-          type: prefix,
-          typeText,
-          time: timeStr,
-          createdAt: Date.now()
-        };
-        await db.ref(`barbearia_lc_do_corte/tickets/${code}`).set(ticketRecord);
-        return ticketRecord;
+        try {
+          const counterRef = db.ref(`barbearia_lc_do_corte/counters/${counterKey}`);
+          const txResult = await Promise.race([
+            counterRef.transaction((current) => (Number(current) || 0) + 1),
+            new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 2500))
+          ]);
+          const nextNum = Number(txResult && txResult.snapshot ? txResult.snapshot.val() : 0);
+          if (nextNum > 0) {
+            const code = prefix + String(nextNum).padStart(3, '0');
+            const ticketRecord = {
+              code,
+              type: prefix,
+              typeText,
+              time: timeStr,
+              createdAt: Date.now()
+            };
+            db.ref(`barbearia_lc_do_corte/tickets/${code}`).set(ticketRecord).catch(() => {});
+            return ticketRecord;
+          }
+        } catch (err) {
+          const statusEl = document.getElementById('firebaseSyncStatus');
+          if (statusEl) statusEl.textContent = 'Modo local ativo (Firebase indisponível)';
+        }
       }
 
       if (isPref) {
@@ -833,232 +929,107 @@
     }
 
     function updateMobileCardUI(ticket) {
+      const shopNameEl = document.getElementById('mobileShopName');
       const codeEl = document.getElementById('mobileTicketCode');
       const typeEl = document.getElementById('mobileTicketType');
       const timeEl = document.getElementById('mobileTicketTime');
       const statusEl = document.getElementById('mobileTicketStatus');
       const alertEl = document.getElementById('mobileCalledAlert');
 
-      currentMobileTicketCode = ticket.code;
-      const isPref = ticket.type === 'P' || String(ticket.typeText || '').toUpperCase().includes('PREF') || String(ticket.code).startsWith('P');
+      if (!ticket || !codeEl) return;
 
-      if (codeEl) {
-        codeEl.textContent = ticket.code;
-        codeEl.style.color = isPref ? 'var(--pref-color)' : 'var(--normal-color)';
+      currentMobileTicketCode = ticket.code;
+      if (shopNameEl) {
+        shopNameEl.textContent = `✂️ ${SHOP_NAME} 💈`;
       }
+
+      const isPref = ticket.type === 'P' || String(ticket.typeText || '').toUpperCase().includes('PREF');
+      codeEl.textContent = ticket.code;
+      codeEl.className = `mobile-ticket-number ${isPref ? 'ticket-pref' : 'ticket-normal'}`;
+
       if (typeEl) {
-        typeEl.textContent = isPref ? 'PREFERENCIAL' : 'NORMAL';
-        typeEl.style.background = isPref ? 'rgba(233, 30, 99, 0.18)' : 'rgba(33, 150, 243, 0.18)';
-        typeEl.style.color = isPref ? '#ff699c' : '#64b5f6';
-        typeEl.style.border = isPref ? '1px solid rgba(233, 30, 99, 0.45)' : '1px solid rgba(33, 150, 243, 0.45)';
+        typeEl.textContent = isPref ? '⭐ PREFERENCIAL' : '✂️ NORMAL';
+        typeEl.style.background = isPref ? 'rgba(233, 30, 99, 0.2)' : 'rgba(33, 150, 243, 0.2)';
+        typeEl.style.color = isPref ? '#f472b6' : '#60a5fa';
+        typeEl.style.border = isPref ? '1px solid #e91e63' : '1px solid #2196f3';
       }
+
       if (timeEl) {
         timeEl.textContent = ticket.time || getCurrentFormattedTime();
       }
+
       if (statusEl) {
-        statusEl.textContent = 'Senha reservada • Aguardando chamada';
+        statusEl.textContent = firebaseReady
+          ? 'Sincronizada em tempo real com o painel da TV'
+          : 'Emitida neste aparelho';
       }
+
       if (alertEl) {
         alertEl.style.display = 'none';
       }
+    }
 
-      try {
-        const cleanUrl = new URL(window.location.href);
-        cleanUrl.searchParams.delete('pegar');
-        cleanUrl.searchParams.delete('nova');
-        cleanUrl.searchParams.set('senha', ticket.code);
-        cleanUrl.searchParams.set('tipo', isPref ? 'PREFERENCIAL' : 'NORMAL');
-        cleanUrl.searchParams.set('hora', ticket.time || getCurrentFormattedTime());
-        window.history.replaceState({}, '', cleanUrl.toString());
-      } catch (e) {}
+    function checkMobileCalledStatus(currentCalledData) {
+      if (!currentMobileTicketCode || !currentCalledData || !currentCalledData.code) return;
+      const alertEl = document.getElementById('mobileCalledAlert');
+      const statusEl = document.getElementById('mobileTicketStatus');
+      const isMine = currentCalledData.code === currentMobileTicketCode;
 
-      if (firebaseReady && db) {
-        db.ref('barbearia_lc_do_corte/activeCall').on('value', (snap) => {
-          const active = snap.val();
-          const isCalledNow = Boolean(active && active.code === currentMobileTicketCode);
-          if (alertEl) {
-            alertEl.style.display = isCalledNow ? 'block' : 'none';
+      if (isMine) {
+        if (alertEl) alertEl.style.display = 'block';
+        if (statusEl) statusEl.textContent = 'Sua senha está chamando agora!';
+
+        const callStamp = Number(currentCalledData.calledAt || 0);
+        if (callStamp > lastNotifiedMobileCallAt) {
+          lastNotifiedMobileCallAt = callStamp;
+          playChimeSound();
+          if (navigator.vibrate) {
+            try {
+              navigator.vibrate([250, 120, 250, 120, 400]);
+            } catch (e) {}
           }
-          if (isCalledNow && active.updatedAt && active.updatedAt !== lastNotifiedMobileCallAt) {
-            lastNotifiedMobileCallAt = active.updatedAt;
-            playChimeSound();
-            speakTicket(active.code, active.typeText || 'NORMAL');
-            if (navigator.vibrate) {
-              navigator.vibrate([250, 120, 250]);
-            }
-          }
-          if (statusEl) {
-            statusEl.textContent = isCalledNow
-              ? `CHAMANDO AGORA (${active.time || ''})`
-              : (active && active.code ? `Chamando senha ${active.code} no painel` : 'Aguardando chamada');
-          }
-        });
+        }
+      } else if (alertEl) {
+        alertEl.style.display = 'none';
       }
     }
 
-    async function claimNextTicketForMobile(forcedType) {
-      getAudioContext();
-      const statusEl = document.getElementById('mobileTicketStatus');
-      const btnClaim = document.getElementById('btnClaimAnother');
-      if (btnClaim) btnClaim.disabled = true;
-      if (statusEl) statusEl.textContent = 'Gerando nova senha única...';
+    async function claimNextTicketForMobile() {
+      const btn = document.getElementById('btnClaimAnother');
+      if (btn) btn.disabled = true;
 
       try {
         const params = new URLSearchParams(window.location.search);
-        const tipoParam = String(forcedType || params.get('tipo') || 'NORMAL').toUpperCase();
-        const typeChar = tipoParam.includes('PREF') || tipoParam === 'P' ? 'P' : 'N';
+        const tipoParam = String(params.get('tipo') || '').toUpperCase();
+        const typeChar = tipoParam.startsWith('P') ? 'P' : 'N';
         const ticket = await reserveNextTicket(typeChar);
         updateMobileCardUI(ticket);
-      } catch (err) {
-        if (statusEl) statusEl.textContent = 'Não foi possível gerar senha agora. Tente novamente.';
+
+        try {
+          const nextUrl = new URL(window.location.href);
+          nextUrl.searchParams.set('pegar', '1');
+          nextUrl.searchParams.set('tipo', ticket.typeText);
+          nextUrl.searchParams.set('senha', ticket.code);
+          nextUrl.searchParams.set('hora', ticket.time);
+          window.history.replaceState({}, '', nextUrl.toString());
+        } catch (e) {}
       } finally {
-        if (btnClaim) btnClaim.disabled = false;
-      }
-    }
-
-    // --- Modo Celular: toda vez que entra ou atualiza, emite uma nova senha única ---
-    function checkMobileTicketMode() {
-      try {
-        const params = new URLSearchParams(window.location.search);
-        const hasMobileIntent = params.has('pegar') || params.has('senha') || params.has('nova');
-        if (!hasMobileIntent) return false;
-
-        const barbeariaParam = params.get('barbearia') || SHOP_NAME;
-        document.body.classList.remove('panel-mode');
-        document.body.classList.add('mobile-mode');
-
-        const shopEl = document.getElementById('mobileShopName');
-        if (shopEl) shopEl.textContent = `✂️ ${barbeariaParam} 💈`;
-
-        claimNextTicketForMobile(params.get('tipo'));
-        return true;
-      } catch (e) {
-        return false;
+        if (btn) btn.disabled = false;
       }
     }
 
     function openFullPanel() {
+      document.body.classList.remove('mobile-mode');
+      document.body.classList.add('panel-mode');
       try {
         const cleanUrl = new URL(window.location.href);
         cleanUrl.search = '';
-        window.location.href = cleanUrl.toString();
-      } catch (e) {
-        window.location.search = '';
-      }
+        window.history.replaceState({}, '', cleanUrl.toString());
+      } catch (e) {}
+      renderQrCodeForTicket('N001', 'NORMAL', getCurrentFormattedTime());
     }
 
-    // --- Navegação por Setas no Controle do Fire TV Stick ---
-    function getVisibleButtons() {
-      return Array.from(document.querySelectorAll('button')).filter((btn) => {
-        const style = window.getComputedStyle(btn);
-        return style.display !== 'none' && style.visibility !== 'hidden' && !btn.disabled;
-      });
-    }
-
-    function applyFocus(btn) {
-      const visible = getVisibleButtons();
-      if (!visible.length) return;
-      const target = visible.includes(btn) ? btn : visible[0];
-
-      visible.forEach((b) => b.classList.remove('tv-focused'));
-      target.classList.add('tv-focused');
-      currentFocusedBtn = target;
-      target.focus();
-    }
-
-    function moveFocusByArrow(direction) {
-      const visible = getVisibleButtons();
-      if (!visible.length) return;
-
-      const active = visible.includes(document.activeElement)
-        ? document.activeElement
-        : (visible.includes(currentFocusedBtn) ? currentFocusedBtn : visible[0]);
-
-      const topButtons = visible.filter((b) => b.dataset.navRow === 'top');
-      const bottomButtons = visible.filter((b) => b.dataset.navRow === 'bottom');
-      const isInTop = topButtons.includes(active);
-
-      if (direction === 'ArrowRight' || direction === 'ArrowLeft') {
-        const row = isInTop ? topButtons : bottomButtons;
-        if (!row.length) return;
-        const idx = row.indexOf(active);
-        const step = direction === 'ArrowRight' ? 1 : -1;
-        const nextIdx = ((idx + step) + row.length) % row.length;
-        applyFocus(row[nextIdx]);
-        return;
-      }
-
-      if (direction === 'ArrowUp' && topButtons.length) {
-        applyFocus(topButtons[0]);
-        return;
-      }
-
-      if (direction === 'ArrowDown' && bottomButtons.length) {
-        applyFocus(bottomButtons[0]);
-      }
-    }
-
-    // --- Chamada de Senhas ---
-    async function callTicket(type) {
-      const ticket = await reserveNextTicket(type);
-      lastTicket = { code: ticket.code, type: ticket.type, typeText: ticket.typeText, time: ticket.time };
-
-      if (firebaseReady && db) {
-        db.ref('barbearia_lc_do_corte/activeCall').set({
-          code: ticket.code,
-          type: ticket.type,
-          typeText: ticket.typeText,
-          time: ticket.time,
-          updatedAt: Date.now()
-        }).catch(() => {});
-      }
-
-      triggerCallUI(ticket.code, ticket.type, ticket.typeText, ticket.time, true);
-    }
-
-    function repeatLastTicket() {
-      if (!lastTicket) return;
-      const timeStr = getCurrentFormattedTime();
-      if (firebaseReady && db) {
-        db.ref('barbearia_lc_do_corte/activeCall').set({
-          code: lastTicket.code,
-          type: lastTicket.type,
-          typeText: lastTicket.typeText,
-          time: timeStr,
-          updatedAt: Date.now()
-        }).catch(() => {});
-      }
-      triggerCallUI(lastTicket.code, lastTicket.type, lastTicket.typeText, timeStr, false);
-    }
-
-    function triggerCallUI(ticketCode, type, typeText, timeStr, addToHistoryList) {
-      const ticketElem = document.getElementById('currentTicket');
-      const cardElem = document.getElementById('callCard');
-
-      ticketElem.textContent = ticketCode;
-      ticketElem.className = 'current-ticket ' + (type === 'N' ? 'ticket-normal' : 'ticket-pref');
-      cardElem.classList.add('active');
-
-      renderQrCodeForTicket(ticketCode, typeText, timeStr);
-
-      playChimeSound();
-      speakTicket(ticketCode, typeText);
-      updateTicker(`📢📢 ATENÇÃO: SENHA ${typeText} ${ticketCode}, DIRIGIR-SE À BANCADA 💈✂️`, true);
-
-      if (addToHistoryList) {
-        addHistory(ticketCode, typeText, timeStr);
-      }
-
-      clearTimeout(hideTimer);
-      hideTimer = setTimeout(() => {
-        ticketElem.textContent = '---';
-        ticketElem.className = 'current-ticket';
-        cardElem.classList.remove('active');
-        updateTicker(DEFAULT_TICKER_MSG, false);
-      }, 30000);
-    }
-
-    // --- Falar a Senha (Web Speech API com fallback automático de API de Áudio TTS para Fire TV Stick) ---
+    // --- Falar a Senha (Web Speech API com fallback de áudio TTS para Fire TV Stick) ---
     let ttsFallbackAudio = null;
 
     function pickPtBrVoice() {
@@ -1079,169 +1050,395 @@
     }
 
     function playOnlineTtsFallback(phrase) {
-      try {
-        if (ttsFallbackAudio) {
-          ttsFallbackAudio.pause();
-          ttsFallbackAudio.src = '';
+      const ttsEndpoints = [
+        `https://api.streamelements.com/kappa/v2/speech?voice=Camila&text=${encodeURIComponent(phrase)}`,
+        `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=pt-BR&q=${encodeURIComponent(phrase)}`
+      ];
+
+      function tryEndpoint(index) {
+        if (index >= ttsEndpoints.length) return;
+        try {
+          if (ttsFallbackAudio) {
+            ttsFallbackAudio.pause();
+            ttsFallbackAudio.src = '';
+          }
+          const audio = new Audio(ttsEndpoints[index]);
+          ttsFallbackAudio = audio;
+          audio.playbackRate = 0.95;
+          audio.onerror = () => tryEndpoint(index + 1);
+          const playPromise = audio.play();
+          if (playPromise && typeof playPromise.catch === 'function') {
+            playPromise.catch(() => tryEndpoint(index + 1));
+          }
+        } catch (e) {
+          tryEndpoint(index + 1);
         }
-        const encoded = encodeURIComponent(phrase);
-        const ttsUrl = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=pt-BR&q=${encoded}`;
-        ttsFallbackAudio = new Audio(ttsUrl);
-        ttsFallbackAudio.playbackRate = 0.92;
-        ttsFallbackAudio.play().catch(() => {});
-      } catch (e) {}
+      }
+
+      tryEndpoint(0);
     }
 
     function speakTicket(code, typeText) {
-      clearTimeout(voiceTimer);
+      try {
+        const cleanCode = String(code || '').trim();
+        if (!cleanCode) return;
 
-      voiceTimer = setTimeout(() => {
-        const spacedCode = String(code).split('').join(' ');
-        const phrase = `Senha ${typeText.toLowerCase()}, ${spacedCode}`;
+        const isPref = String(typeText || '').toUpperCase().includes('PREF');
+        const spokenChars = cleanCode.split('').join(' ');
+        const tipoFalado = isPref ? 'preferencial' : 'normal';
+        const phrase = `Senha ${tipoFalado} ${spokenChars}, dirija-se à bancada.`;
 
-        const hasSpeechApi = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
-        const voices = hasSpeechApi ? (window.speechSynthesis.getVoices() || []) : [];
+        if (voiceTimer) {
+          clearTimeout(voiceTimer);
+        }
 
-        if (!hasSpeechApi || voices.length === 0) {
+        voiceTimer = setTimeout(() => {
+          const hasNativeSpeech =
+            'speechSynthesis' in window &&
+            typeof window.SpeechSynthesisUtterance === 'function';
+          const ptVoice = hasNativeSpeech ? pickPtBrVoice() : null;
+
+          if (hasNativeSpeech && ptVoice) {
+            try {
+              window.speechSynthesis.cancel();
+              const utter = new window.SpeechSynthesisUtterance(phrase);
+              utter.voice = ptVoice;
+              utter.lang = 'pt-BR';
+              utter.rate = 0.96;
+              utter.pitch = 1;
+              utter.onerror = () => playOnlineTtsFallback(phrase);
+              window.speechSynthesis.speak(utter);
+              return;
+            } catch (err) {
+              playOnlineTtsFallback(phrase);
+              return;
+            }
+          }
+
           playOnlineTtsFallback(phrase);
+        }, 420);
+      } catch (e) {}
+    }
+
+    // --- Atualização do Letreiro Contínuo ---
+    function setTicker(text, speedClass) {
+      const track = document.getElementById('tickerTrack');
+      if (!track) return;
+
+      const safeText = String(text || DEFAULT_TICKER_MSG);
+      track.innerHTML = `
+        <span class="ticker-item">${safeText}</span>
+        <span class="ticker-item">${safeText}</span>
+        <span class="ticker-item">${safeText}</span>
+        <span class="ticker-item">${safeText}</span>
+      `;
+      track.className = `ticker-track ${speedClass || 'speed-slow'}`;
+    }
+
+    // --- Renderização do Histórico e Chamada na TV ---
+    function renderHistory(historyArr) {
+      const list = document.getElementById('historyList');
+      if (!list) return;
+
+      const items = Array.isArray(historyArr) ? historyArr.slice(0, 6) : [];
+      if (items.length === 0) {
+        list.innerHTML = '<li class="history-item"><span style="color:#9e9e9e;">Nenhuma senha chamada ainda</span><span>--:--</span></li>';
+        return;
+      }
+
+      list.innerHTML = items
+        .map((item) => {
+          const isPref = item.type === 'P' || String(item.typeText || '').toUpperCase().includes('PREF');
+          const cls = isPref ? 'ticket-pref' : 'ticket-normal';
+          return `<li class="history-item"><span class="${cls}">${item.code}</span><span>${item.time || '--:--'}</span></li>`;
+        })
+        .join('');
+    }
+
+    let localHistory = [];
+
+    function triggerCallUI(ticket, shouldAnnounce) {
+      if (!ticket || !ticket.code) return;
+
+      lastTicket = ticket;
+      const isPref = ticket.type === 'P' || String(ticket.typeText || '').toUpperCase().includes('PREF');
+      const ticketEl = document.getElementById('currentTicket');
+      const cardEl = document.getElementById('callCard');
+
+      if (ticketEl) {
+        ticketEl.textContent = ticket.code;
+        ticketEl.className = `current-ticket ${isPref ? 'ticket-pref' : 'ticket-normal'}`;
+      }
+
+      if (cardEl) {
+        cardEl.classList.add('active');
+      }
+
+      renderQrCodeForTicket(ticket.code, ticket.typeText || (isPref ? 'PREFERENCIAL' : 'NORMAL'), ticket.time);
+
+      if (hideTimer) {
+        clearTimeout(hideTimer);
+      }
+
+      if (shouldAnnounce) {
+        playChimeSound();
+        speakTicket(ticket.code, ticket.typeText || (isPref ? 'PREFERENCIAL' : 'NORMAL'));
+        setTicker(
+          `📢📢 ATENÇÃO! SENHA ${ticket.code} (${isPref ? 'PREFERENCIAL' : 'NORMAL'}) CHAMADA AGORA! DIRIJA-SE À BANCADA! 💈✂️`,
+          'speed-fast'
+        );
+
+        hideTimer = setTimeout(() => {
+          setTicker(DEFAULT_TICKER_MSG, 'speed-slow');
+        }, 12000);
+      }
+    }
+
+    async function callTicket(typeChar) {
+      getAudioContext();
+      const ticket = await reserveNextTicket(typeChar);
+      const entry = {
+        code: ticket.code,
+        type: ticket.type,
+        typeText: ticket.typeText,
+        time: ticket.time,
+        calledAt: Date.now()
+      };
+
+      localHistory = [entry, ...localHistory.filter((h) => h.code !== entry.code)].slice(0, 8);
+      renderHistory(localHistory);
+      triggerCallUI(entry, true);
+
+      if (firebaseReady && db) {
+        try {
+          await db.ref('barbearia_lc_do_corte/currentCall').set(entry);
+          await db.ref('barbearia_lc_do_corte/history').set(localHistory);
+        } catch (err) {}
+      }
+    }
+
+    function repeatLastTicket() {
+      getAudioContext();
+      if (!lastTicket || !lastTicket.code) {
+        callTicket('N');
+        return;
+      }
+      const repeated = Object.assign({}, lastTicket, { calledAt: Date.now() });
+      triggerCallUI(repeated, true);
+
+      if (firebaseReady && db) {
+        db.ref('barbearia_lc_do_corte/currentCall').set(repeated).catch(() => {});
+      }
+    }
+
+    function toggleFullscreen() {
+      try {
+        if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+          const el = document.documentElement;
+          if (el.requestFullscreen) {
+            el.requestFullscreen().catch(() => {});
+          } else if (el.webkitRequestFullscreen) {
+            el.webkitRequestFullscreen();
+          }
+        } else if (document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        } else if (document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        }
+      } catch (e) {}
+    }
+
+    // --- Navegação por Controle Remoto (Fire TV Stick / Teclado) ---
+    function getFocusableButtons() {
+      return Array.from(document.querySelectorAll('button[data-nav-row]')).filter(
+        (btn) => btn.offsetParent !== null
+      );
+    }
+
+    function focusButton(btn) {
+      if (!btn) return;
+      const all = getFocusableButtons();
+      all.forEach((b) => b.classList.remove('tv-focused'));
+      btn.classList.add('tv-focused');
+      currentFocusedBtn = btn;
+      try {
+        btn.focus({ preventScroll: true });
+      } catch (e) {}
+    }
+
+    document.addEventListener('keydown', (e) => {
+      const key = String(e.key || '').toLowerCase();
+      const code = String(e.code || '');
+
+      // Botões de mídia do controle do Fire TV Stick (Play/Pause, Avançar, Voltar, Parar)
+      if (
+        key === 'mediaplaypause' ||
+        code === 'MediaPlayPause' ||
+        key === 'mediaplay' ||
+        code === 'MediaPlay' ||
+        key === 'mediapause' ||
+        code === 'MediaPause'
+      ) {
+        e.preventDefault();
+        focusButton(document.getElementById('btnNormal'));
+        callTicket('N');
+        return;
+      }
+
+      if (
+        key === 'medianexttrack' ||
+        code === 'MediaTrackNext' ||
+        key === 'mediafastforward' ||
+        code === 'MediaFastForward'
+      ) {
+        e.preventDefault();
+        focusButton(document.getElementById('btnPref'));
+        callTicket('P');
+        return;
+      }
+
+      if (
+        key === 'mediaprevioustrack' ||
+        code === 'MediaTrackPrevious' ||
+        key === 'mediarewind' ||
+        code === 'MediaRewind' ||
+        key === 'mediastop' ||
+        code === 'MediaStop'
+      ) {
+        e.preventDefault();
+        focusButton(document.getElementById('btnRepeat'));
+        repeatLastTicket();
+        return;
+      }
+
+      // Atalhos diretos de 1 tecla/botão sem precisar segurar nada
+      if (key === 'n' || code === 'Digit1' || code === 'Numpad1') {
+        e.preventDefault();
+        focusButton(document.getElementById('btnNormal'));
+        callTicket('N');
+        return;
+      }
+      if (key === 'p' || code === 'Digit2' || code === 'Numpad2') {
+        e.preventDefault();
+        focusButton(document.getElementById('btnPref'));
+        callTicket('P');
+        return;
+      }
+      if (key === 'r' || code === 'Digit3' || code === 'Numpad3') {
+        e.preventDefault();
+        focusButton(document.getElementById('btnRepeat'));
+        repeatLastTicket();
+        return;
+      }
+      if (key === 'f') {
+        e.preventDefault();
+        toggleFullscreen();
+        return;
+      }
+
+      const buttons = getFocusableButtons();
+      if (!buttons.length) return;
+
+      if (!currentFocusedBtn || !buttons.includes(currentFocusedBtn)) {
+        currentFocusedBtn = document.getElementById('btnNormal') || buttons[0];
+      }
+
+      const topBtns = buttons.filter((b) => b.dataset.navRow === 'top');
+      const bottomBtns = buttons.filter((b) => b.dataset.navRow === 'bottom');
+      const idx = buttons.indexOf(currentFocusedBtn);
+
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        focusButton(document.getElementById('btnRepeat') || buttons[(idx + 1) % buttons.length]);
+        repeatLastTicket();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        toggleFullscreen();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        focusButton(document.getElementById('btnNormal') || (topBtns.length ? topBtns[0] : buttons[0]));
+        callTicket('N');
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        focusButton(document.getElementById('btnPref') || (bottomBtns.length ? bottomBtns[0] : buttons[0]));
+        callTicket('P');
+      } else if (e.key === 'Enter') {
+        if (document.activeElement && document.activeElement.tagName === 'BUTTON') {
+          return;
+        }
+        e.preventDefault();
+        currentFocusedBtn.click();
+      }
+    });
+
+    // --- Assinatura em Tempo Real no Firebase ---
+    function subscribeFirebaseRealtime() {
+      if (!firebaseReady || !db) return;
+
+      db.ref('barbearia_lc_do_corte/counters').on('value', (snap) => {
+        const val = snap.val() || {};
+        normalSeq = Math.max(normalSeq, Number(val.normalSeq || 0));
+        prefSeq = Math.max(prefSeq, Number(val.prefSeq || 0));
+      });
+
+      db.ref('barbearia_lc_do_corte/history').on('value', (snap) => {
+        const list = snap.val();
+        if (Array.isArray(list) && list.length > 0) {
+          localHistory = list;
+          renderHistory(localHistory);
+        }
+      });
+
+      let firstCallSnapshot = true;
+      db.ref('barbearia_lc_do_corte/currentCall').on('value', (snap) => {
+        const callData = snap.val();
+        if (!callData || !callData.code) return;
+
+        checkMobileCalledStatus(callData);
+
+        if (firstCallSnapshot) {
+          firstCallSnapshot = false;
+          triggerCallUI(callData, false);
           return;
         }
 
-        try {
-          let started = false;
-          window.speechSynthesis.cancel();
-          if (window.speechSynthesis.paused) {
-            window.speechSynthesis.resume();
-          }
-
-          const utterance = new SpeechSynthesisUtterance(phrase);
-          utterance.lang = 'pt-BR';
-          utterance.rate = 0.78;
-          utterance.pitch = 1.0;
-          utterance.volume = 1.0;
-
-          const voice = pickPtBrVoice();
-          if (voice) {
-            utterance.voice = voice;
-          }
-
-          utterance.onstart = () => {
-            started = true;
-          };
-          utterance.onerror = () => {
-            if (!started) playOnlineTtsFallback(phrase);
-          };
-
-          window.speechSynthesis.speak(utterance);
-
-          // Se o navegador do Fire Stick aceitar o objeto mas não iniciar o áudio em 700ms, usa a API de áudio online
-          setTimeout(() => {
-            if (!started && !window.speechSynthesis.speaking) {
-              playOnlineTtsFallback(phrase);
-            }
-          }, 700);
-        } catch (e) {
-          playOnlineTtsFallback(phrase);
+        const isNewCall = !lastTicket || callData.calledAt !== lastTicket.calledAt;
+        if (isNewCall) {
+          triggerCallUI(callData, true);
         }
-      }, 950);
+      });
     }
 
-    // --- Atualizar Letreiro em Loop Contínuo ---
-    function updateTicker(text, isFast) {
-      const track = document.getElementById('tickerTrack');
-      if (!track) return;
-      track.className = 'ticker-track';
-      track.style.animation = 'none';
-      track.innerHTML = '';
-
-      for (let i = 0; i < 4; i++) {
-        const span = document.createElement('span');
-        span.className = 'ticker-item';
-        span.textContent = text;
-        track.appendChild(span);
-      }
-
-      void track.offsetWidth;
-      track.style.animation = '';
-      track.className = 'ticker-track ' + (isFast ? 'speed-fast' : 'speed-slow');
-    }
-
-    // --- Histórico de Atendimentos ---
-    function addHistory(code, type, timeStr) {
-      const historyList = document.getElementById('historyList');
-      if (!historyList) return;
-      const li = document.createElement('li');
-      li.className = 'history-item';
-
-      const time = timeStr || getCurrentFormattedTime();
-      li.innerHTML = `<span>${code} <small>(${type})</small></span> <span style="color:#888; font-size: 0.95rem">${time}</span>`;
-
-      historyList.insertBefore(li, historyList.firstChild);
-
-      while (historyList.children.length > 5) {
-        historyList.removeChild(historyList.lastChild);
-      }
-    }
-
-    // --- Tela Cheia ---
-    function toggleFullscreen() {
-      if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen().catch(() => {});
-      } else if (document.exitFullscreen) {
-        document.exitFullscreen().catch(() => {});
-      }
-    }
-
-    document.addEventListener('fullscreenchange', () => {
-      setTimeout(() => {
-        applyFocus(document.getElementById('btnNormal'));
-      }, 60);
-    });
-
-    // --- Eventos de Controle Remoto (Fire Stick) ---
-    document.addEventListener('keydown', (event) => {
-      if (document.body.classList.contains('mobile-mode')) return;
-
-      switch (event.key) {
-        case 'ArrowUp':
-        case 'ArrowDown':
-        case 'ArrowLeft':
-        case 'ArrowRight':
-          event.preventDefault();
-          moveFocusByArrow(event.key);
-          break;
-        case 'Enter':
-        case 'Select':
-          if (currentFocusedBtn) {
-            event.preventDefault();
-            currentFocusedBtn.click();
-          }
-          break;
-        case 'MediaPlayPause':
-          event.preventDefault();
-          callTicket('N');
-          break;
-        case 'MediaTrackNext':
-        case 'MediaFastForward':
-          event.preventDefault();
-          callTicket('P');
-          break;
-        case 'MediaTrackPrevious':
-        case 'MediaRewind':
-          event.preventDefault();
-          repeatLastTicket();
-          break;
-      }
-    });
-
-    window.addEventListener('load', () => {
+    // --- Inicialização Principal ---
+    async function initApp() {
+      setTicker(DEFAULT_TICKER_MSG, 'speed-slow');
+      renderHistory([]);
       initFirebaseIfConfigured();
-      const isMobileTicket = checkMobileTicketMode();
-      if (!isMobileTicket) {
-        updateTicker(DEFAULT_TICKER_MSG, false);
-        renderQrCodeForTicket('N001', 'NORMAL', getCurrentFormattedTime());
-        applyFocus(document.getElementById('btnNormal'));
+      subscribeFirebaseRealtime();
+
+      const params = new URLSearchParams(window.location.search);
+      const isMobileFlow =
+        params.has('pegar') ||
+        params.has('senha') ||
+        params.has('tipo') ||
+        params.has('nova');
+
+      if (isMobileFlow) {
+        document.body.classList.remove('panel-mode');
+        document.body.classList.add('mobile-mode');
+        await claimNextTicketForMobile();
+        return;
       }
+
+      renderQrCodeForTicket('N001', 'NORMAL', getCurrentFormattedTime());
+      const defaultBtn = document.getElementById('btnNormal');
+      if (defaultBtn) {
+        focusButton(defaultBtn);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initApp().catch(() => {});
     });
   </script>
 </body>
