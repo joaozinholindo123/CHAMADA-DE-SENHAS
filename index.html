@@ -701,13 +701,13 @@
     let prefSeq = 0;
     let lastTicket = null;
     let hideTimer = null;
-    let voiceTimer = null;
     let currentFocusedBtn = null;
     let currentMobileTicketCode = '';
     let lastNotifiedMobileCallAt = 0;
     let audioCtx = null;
+    let chimeAudioElement = null;
 
-    // --- Web Audio API: Toque Ding-Dong sintetizado (sem depender de arquivo externo) ---
+    // --- som.mp3 do GitHub + fallback Web Audio API (Ding-Dong) ---
     function getAudioContext() {
       if (!audioCtx) {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -721,7 +721,7 @@
       return audioCtx;
     }
 
-    function playChimeSound() {
+    function playWebAudioChime() {
       try {
         const ctx = getAudioContext();
         if (!ctx) return;
@@ -750,6 +750,24 @@
           osc.stop(now + note.start + note.duration + 0.02);
         });
       } catch (e) {}
+    }
+
+    function playChimeSound() {
+      try {
+        if (!chimeAudioElement) {
+          chimeAudioElement = new Audio('./som.mp3');
+          chimeAudioElement.preload = 'auto';
+        }
+        chimeAudioElement.currentTime = 0;
+        const playPromise = chimeAudioElement.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch(() => {
+            playWebAudioChime();
+          });
+        }
+      } catch (e) {
+        playWebAudioChime();
+      }
     }
 
     function initFirebaseIfConfigured() {
@@ -1028,99 +1046,6 @@
       renderQrCodeForTicket('N001', 'NORMAL', getCurrentFormattedTime());
     }
 
-    // --- Falar a Senha (Web Speech API com fallback de áudio TTS para Fire TV Stick) ---
-    let ttsFallbackAudio = null;
-
-    function pickPtBrVoice() {
-      if (!('speechSynthesis' in window)) return null;
-      const voices = window.speechSynthesis.getVoices() || [];
-      return (
-        voices.find((v) => /google/i.test(v.name) && /pt[-_]?br/i.test(v.lang)) ||
-        voices.find((v) => /pt[-_]?br/i.test(v.lang)) ||
-        voices.find((v) => /^pt/i.test(v.lang)) ||
-        null
-      );
-    }
-
-    if ('speechSynthesis' in window && typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
-      window.speechSynthesis.onvoiceschanged = () => {
-        pickPtBrVoice();
-      };
-    }
-
-    function playOnlineTtsFallback(phrase) {
-      const ttsEndpoints = [
-        `https://api.streamelements.com/kappa/v2/speech?voice=Camila&text=${encodeURIComponent(phrase)}`,
-        `https://api.streamelements.com/kappa/v2/speech?voice=Vitoria&text=${encodeURIComponent(phrase)}`,
-        `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=pt-BR&q=${encodeURIComponent(phrase)}`
-      ];
-
-      function tryEndpoint(index) {
-        if (index >= ttsEndpoints.length) return;
-        try {
-          if (ttsFallbackAudio) {
-            ttsFallbackAudio.pause();
-            ttsFallbackAudio.src = '';
-          }
-          const audio = new Audio(ttsEndpoints[index]);
-          ttsFallbackAudio = audio;
-          audio.playbackRate = 0.96;
-          audio.onerror = () => tryEndpoint(index + 1);
-          const playPromise = audio.play();
-          if (playPromise && typeof playPromise.catch === 'function') {
-            playPromise.catch(() => tryEndpoint(index + 1));
-          }
-        } catch (e) {
-          tryEndpoint(index + 1);
-        }
-      }
-
-      tryEndpoint(0);
-    }
-
-    function speakTicket(code, typeText) {
-      try {
-        const cleanCode = String(code || '').trim();
-        if (!cleanCode) return;
-
-        const isPref = String(typeText || '').toUpperCase().includes('PREF');
-        const spokenChars = cleanCode.split('').join(' ');
-        const tipoFalado = isPref ? 'preferencial' : 'normal';
-        const phrase = `Senha ${tipoFalado} ${spokenChars}, dirija-se à bancada.`;
-
-        if (voiceTimer) {
-          clearTimeout(voiceTimer);
-        }
-
-        voiceTimer = setTimeout(() => {
-          const hasNativeSpeech =
-            'speechSynthesis' in window &&
-            typeof window.SpeechSynthesisUtterance === 'function';
-          const ptVoice = hasNativeSpeech ? pickPtBrVoice() : null;
-
-          if (hasNativeSpeech && ptVoice) {
-            try {
-              window.speechSynthesis.cancel();
-              const utter = new window.SpeechSynthesisUtterance(phrase);
-              utter.voice = ptVoice;
-              utter.lang = 'pt-BR';
-              utter.rate = 0.96;
-              utter.pitch = 1;
-              utter.onerror = () => playOnlineTtsFallback(phrase);
-              window.speechSynthesis.speak(utter);
-              return;
-            } catch (err) {
-              playOnlineTtsFallback(phrase);
-              return;
-            }
-          }
-
-          // No Fire TV Stick sem voz pt-BR nativa, usa áudio TTS em pt-BR (Camila / Vitória / Google pt-BR)
-          playOnlineTtsFallback(phrase);
-        }, 420);
-      } catch (e) {}
-    }
-
     // --- Atualização do Letreiro Contínuo ---
     function setTicker(text, speedClass) {
       const track = document.getElementById('tickerTrack');
@@ -1158,6 +1083,34 @@
 
     let localHistory = [];
 
+    function pushToHistory(ticket) {
+      if (!ticket || !ticket.code) return;
+      const entry = {
+        code: ticket.code,
+        type: ticket.type,
+        typeText: ticket.typeText,
+        time: ticket.time || getCurrentFormattedTime(),
+        calledAt: ticket.calledAt || Date.now()
+      };
+      localHistory = [entry, ...localHistory.filter((h) => h.code !== entry.code)].slice(0, 8);
+      renderHistory(localHistory);
+      if (firebaseReady && db) {
+        db.ref('barbearia_lc_do_corte/history').set(localHistory).catch(() => {});
+      }
+    }
+
+    function clearCurrentCallDisplay() {
+      const ticketEl = document.getElementById('currentTicket');
+      const cardEl = document.getElementById('callCard');
+      if (ticketEl) {
+        ticketEl.textContent = '---';
+        ticketEl.className = 'current-ticket';
+      }
+      if (cardEl) {
+        cardEl.classList.remove('active');
+      }
+    }
+
     function triggerCallUI(ticket, shouldAnnounce) {
       if (!ticket || !ticket.code) return;
 
@@ -1183,16 +1136,16 @@
 
       if (shouldAnnounce) {
         playChimeSound();
-        speakTicket(ticket.code, ticket.typeText || (isPref ? 'PREFERENCIAL' : 'NORMAL'));
-        setTicker(
-          `📢📢 ATENÇÃO! SENHA ${ticket.code} (${isPref ? 'PREFERENCIAL' : 'NORMAL'}) CHAMADA AGORA! DIRIJA-SE À BANCADA! 💈✂️`,
-          'speed-fast'
-        );
-
-        hideTimer = setTimeout(() => {
-          setTicker(DEFAULT_TICKER_MSG, 'speed-slow');
-        }, 12000);
       }
+
+      setTicker(DEFAULT_TICKER_MSG, 'speed-slow');
+
+      // Após 10 segundos, move a senha para o histórico e limpa a senha atual
+      hideTimer = setTimeout(() => {
+        pushToHistory(ticket);
+        clearCurrentCallDisplay();
+        setTicker(DEFAULT_TICKER_MSG, 'speed-slow');
+      }, 10000);
     }
 
     async function callTicket(typeChar) {
@@ -1206,14 +1159,11 @@
         calledAt: Date.now()
       };
 
-      localHistory = [entry, ...localHistory.filter((h) => h.code !== entry.code)].slice(0, 8);
-      renderHistory(localHistory);
       triggerCallUI(entry, true);
 
       if (firebaseReady && db) {
         try {
           await db.ref('barbearia_lc_do_corte/currentCall').set(entry);
-          await db.ref('barbearia_lc_do_corte/history').set(localHistory);
         } catch (err) {}
       }
     }
