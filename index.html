@@ -26,9 +26,14 @@
       background-color: var(--bg-dark);
       color: var(--text-white);
       width: 100vw;
-      height: 100vh;
+      min-height: 100vh;
       display: flex;
       flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    body.panel-mode {
+      height: 100vh;
       overflow: hidden;
     }
 
@@ -41,6 +46,7 @@
       align-items: center;
       padding: 0 24px;
       border-bottom: 2px solid var(--accent-gold);
+      flex-shrink: 0;
     }
 
     .time-display {
@@ -87,20 +93,38 @@
       display: none !important;
     }
 
-    /* Layout Principal */
-    main {
-      flex: 1;
-      display: flex;
-      height: calc(100vh - 124px);
+    .firebase-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 18px;
+      background: #2b2108;
+      border-bottom: 1px solid rgba(255, 183, 3, 0.45);
+      color: #fde68a;
+      font-size: 0.82rem;
+      flex-wrap: wrap;
+      flex-shrink: 0;
     }
 
-    /* Painel Principal de Senhas */
+    .firebase-banner.visible {
+      display: flex;
+    }
+
+    /* Layout Principal do Painel */
+    main.panel-layout {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+    }
+
     .call-panel {
       flex: 1.25;
       padding: 20px 24px;
       display: flex;
       flex-direction: column;
       gap: 18px;
+      min-width: 0;
     }
 
     .current-call {
@@ -138,7 +162,6 @@
     .ticket-normal { color: var(--normal-color); }
     .ticket-pref { color: var(--pref-color); }
 
-    /* Controles de Atendimento */
     .controls {
       display: flex;
       gap: 12px;
@@ -175,6 +198,7 @@
       display: flex;
       flex-direction: column;
       gap: 16px;
+      min-width: 0;
     }
 
     .qr-box {
@@ -194,8 +218,13 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      min-width: 116px;
-      min-height: 116px;
+      min-width: 148px;
+      min-height: 148px;
+      flex-shrink: 0;
+    }
+
+    .qr-info {
+      min-width: 0;
     }
 
     .qr-info h2 {
@@ -211,15 +240,15 @@
       line-height: 1.35;
     }
 
-    .qr-code-badge {
-      display: inline-block;
+    .qr-url-preview {
       margin-top: 8px;
-      padding: 4px 10px;
+      font-size: 0.72rem;
+      color: #9e9e9e;
+      word-break: break-all;
+      background: #141414;
+      padding: 6px 8px;
       border-radius: 6px;
-      background: #2b2b2b;
-      color: #ffffff;
-      font-weight: bold;
-      font-size: 0.95rem;
+      border: 1px solid #2b2b2b;
     }
 
     .history-panel {
@@ -281,6 +310,7 @@
       position: relative;
       display: flex;
       align-items: center;
+      flex-shrink: 0;
     }
 
     .ticker-track {
@@ -314,90 +344,165 @@
       100% { transform: translate3d(-50%, 0, 0); }
     }
 
-    /* Tela da Senha no Celular (quando abre via ?senha=N001&tipo=NORMAL) */
-    body.mobile-view {
-      width: auto;
-      height: auto;
-      min-height: 100vh;
-      overflow: auto;
+    /* Tela Exclusiva do Cliente no Celular */
+    .mobile-view {
+      display: none;
+      flex: 1;
+      width: 100%;
       justify-content: center;
       align-items: center;
       padding: 20px;
     }
 
-    .mobile-card {
-      display: none;
-      width: 100%;
-      max-width: 400px;
-      background: var(--card-bg);
-      border: 3px solid var(--accent-gold);
-      border-radius: 16px;
-      padding: 28px 22px;
-      text-align: center;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
-    }
-
-    body.mobile-view header,
-    body.mobile-view main,
-    body.mobile-view footer,
-    body.mobile-view #dingDong {
+    body.mobile-mode header,
+    body.mobile-mode main.panel-layout,
+    body.mobile-mode footer {
       display: none !important;
     }
 
-    body.mobile-view .mobile-card {
-      display: block;
+    body.mobile-mode .mobile-view {
+      display: flex;
     }
 
-    .mobile-shop {
-      font-size: 1rem;
+    .mobile-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card-bg);
+      border: 3px solid var(--accent-gold);
+      border-radius: 18px;
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+    }
+
+    .mobile-shop-name {
+      font-size: 1.1rem;
+      font-weight: 800;
       color: var(--accent-gold);
-      font-weight: bold;
       letter-spacing: 1px;
       margin-bottom: 10px;
     }
 
     .mobile-label {
-      font-size: 1rem;
+      font-size: 0.95rem;
       color: var(--text-gray);
       text-transform: uppercase;
-      margin-bottom: 8px;
+      letter-spacing: 1.5px;
     }
 
-    .mobile-ticket {
-      font-size: 4.5rem;
+    .mobile-ticket-number {
+      font-size: 4.8rem;
       font-weight: 900;
-      margin: 8px 0;
+      line-height: 1.05;
+      margin: 10px 0;
     }
 
-    .mobile-type {
-      font-size: 1.1rem;
-      font-weight: bold;
-      margin-bottom: 16px;
-      color: #ffffff;
-    }
-
-    .mobile-note {
+    .mobile-type-pill {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
       font-size: 0.95rem;
+      font-weight: 800;
+      margin-bottom: 16px;
+    }
+
+    .mobile-called-alert {
+      background: rgba(34, 197, 94, 0.16);
+      border: 2px solid #22c55e;
+      color: #86efac;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-weight: 800;
+      font-size: 1rem;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .mobile-meta {
+      background: #171717;
+      border: 1px solid #2f2f2f;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.92rem;
+      color: #e0e0e0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .mobile-notice {
+      font-size: 0.9rem;
       color: #cccccc;
       line-height: 1.45;
       background: #272727;
       padding: 12px;
-      border-radius: 10px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+    }
+
+    .mobile-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .mobile-new-ticket-btn {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 2px solid var(--accent-gold);
+      background: rgba(255, 183, 3, 0.16);
+      color: var(--accent-gold);
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .mobile-new-ticket-btn:hover {
+      background: var(--accent-gold);
+      color: #000000;
+    }
+
+    .mobile-back-btn {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid #444;
+      background: #2a2a2a;
+      color: #ffffff;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mobile-back-btn:hover {
+      background: var(--accent-gold);
+      color: #000000;
+      border-color: var(--accent-gold);
+    }
+
+    @media (max-width: 900px) {
+      body.panel-mode {
+        height: auto;
+        overflow-y: auto;
+      }
+
+      main.panel-layout {
+        flex-direction: column;
+      }
+
+      .side-panel {
+        padding: 0 24px 20px 24px;
+      }
+
+      .current-ticket {
+        font-size: 4.5rem;
+      }
     }
   </style>
 </head>
-<body>
-
-  <!-- Visão do Cliente no Celular ao escanear o QR Code -->
-  <div class="mobile-card" id="mobileCard">
-    <div class="mobile-shop">✂️💈 BARBEARIA LC DO CORTE</div>
-    <div class="mobile-label">Sua senha na fila</div>
-    <div class="mobile-ticket" id="mobileTicket">---</div>
-    <div class="mobile-type" id="mobileType">---</div>
-    <div class="mobile-note">
-      Aguarde a chamada no painel e na voz e dirija-se à bancada quando for a sua vez. 🙏
-    </div>
-  </div>
+<body class="panel-mode">
 
   <!-- Cabeçalho -->
   <header>
@@ -408,9 +513,13 @@
     </div>
   </header>
 
-  <!-- Layout Conteúdo -->
-  <main>
-    <!-- Painel Principal de Senhas e Controles -->
+  <div class="firebase-banner" id="firebaseBanner">
+    <span>⚠️ <strong>Firebase não configurado:</strong> preencha <code>FIREBASE_CONFIG</code> para sincronizar senhas únicas entre TV e celulares em tempo real.</span>
+    <span id="firebaseSyncStatus" style="color:#a7f3d0;font-weight:700;">Modo local ativo</span>
+  </div>
+
+  <!-- Layout Principal do Painel (TV / Fire TV Stick) -->
+  <main class="panel-layout">
     <section class="call-panel">
       <div class="current-call" id="callCard">
         <div class="current-title">Senha Atual</div>
@@ -424,16 +533,13 @@
       </div>
     </section>
 
-    <!-- Coluna Direita: QR Code + Histórico -->
     <aside class="side-panel">
       <div class="qr-box">
-        <div class="qr-canvas-wrap" id="qrContainer">
-          <span style="color:#333;font-weight:bold;">QR</span>
-        </div>
+        <div class="qr-canvas-wrap" id="qrCodeContainer"></div>
         <div class="qr-info">
-          <h2>📱 Senha no Celular</h2>
-          <p>Escaneie para ver a senha na tela do celular.</p>
-          <span class="qr-code-badge" id="qrBadge">Aguardando chamada</span>
+          <h2>📱 Pegar Senha no Celular</h2>
+          <p id="qrCaption">Cada escaneamento gera uma senha nova e única no celular.</p>
+          <div class="qr-url-preview" id="qrUrlPreview">Carregando link...</div>
         </div>
       </div>
 
@@ -448,137 +554,400 @@
     </aside>
   </main>
 
-  <!-- Rodapé / Letreiro -->
+  <!-- Tela Exclusiva do Cliente no Celular (quando abre com ?senha=... ou ?pegar=1) -->
+  <section class="mobile-view" id="mobileTicketView">
+    <div class="mobile-card">
+      <div class="mobile-shop-name" id="mobileShopName">✂️ Barbearia LC do Corte 💈</div>
+      <div class="mobile-label">Sua Senha de Atendimento</div>
+      <div class="mobile-ticket-number" id="mobileTicketCode">---</div>
+      <div class="mobile-type-pill" id="mobileTicketType">CARREGANDO...</div>
+
+      <div class="mobile-called-alert" id="mobileCalledAlert">
+        📢📢 SUA SENHA ESTÁ CHAMANDO AGORA! DIRIJA-SE À BANCADA 💈✂️
+      </div>
+
+      <div class="mobile-meta">
+        <div><strong>Horário da emissão:</strong> <span id="mobileTicketTime">--:--</span></div>
+        <div><strong>Status na fila:</strong> <span id="mobileTicketStatus">Gerando sua senha única...</span></div>
+      </div>
+
+      <div class="mobile-notice">
+        💈 Aguarde a chamada no painel ou pelo som da barbearia e dirija-se à bancada quando sua senha aparecer. Obrigado pela preferência! 🙏
+      </div>
+
+      <div class="mobile-actions">
+        <button class="mobile-new-ticket-btn" id="btnClaimAnother" type="button" onclick="claimNextTicketForMobile()">
+          🎟️ Pegar Outra Senha
+        </button>
+        <button class="mobile-back-btn" type="button" onclick="openFullPanel()">
+          📺 Ver Painel Completo
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Rodapé / Letreiro em Loop Contínuo -->
   <footer>
     <div class="ticker-track speed-slow" id="tickerTrack"></div>
   </footer>
 
-  <!-- Áudio Local -->
-  <audio id="dingDong" src="som.mp3" preload="auto"></audio>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
   <script>
-    // --- Checa se o celular abriu o link da senha (?senha=N001&tipo=NORMAL) ---
-    (function checkMobileTicketParam() {
-      const params = new URLSearchParams(window.location.search);
-      const senhaParam = params.get('senha');
-      if (!senhaParam) return;
+    const SHOP_NAME = 'Barbearia LC do Corte';
+    const DEFAULT_TICKER_MSG = '✂️💈 BEM-VINDO À BARBEARIA LC DO CORTE! 🎟️ PEÇA A SENHA COM O BARBEIRO E AGUARDE A SUA VEZ. 🙏 OBRIGADO PELA COMPREENSÃO! ✂️';
 
-      const tipoParam = (params.get('tipo') || '').toUpperCase();
-      const cleanCode = senhaParam.replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 6);
-      if (!cleanCode) return;
+    // Preencha com as credenciais do seu projeto Firebase Realtime Database
+    const FIREBASE_CONFIG = {
+      apiKey: 'AIzaSyAoZ6HLZPyPF93RCtvjo1iueQa9C0BYTJM',
+      authDomain: 'painel-de-chamadas-705ec.firebaseapp.com',
+      databaseURL: 'https://painel-de-chamadas-705ec-default-rtdb.firebaseio.com',
+      projectId: 'painel-de-chamadas-705ec',
+      storageBucket: 'painel-de-chamadas-705ec.firebasestorage.app',
+      messagingSenderId: '565616637085',
+      appId: '1:565616637085:web:87f12e6f4e2eab0edb9074'
+    };
 
-      document.body.classList.add('mobile-view');
-      const ticketEl = document.getElementById('mobileTicket');
-      const typeEl = document.getElementById('mobileType');
-
-      ticketEl.textContent = cleanCode;
-      if (cleanCode.startsWith('P') || tipoParam.includes('PREF')) {
-        ticketEl.classList.add('ticket-pref');
-        typeEl.textContent = 'ATENDIMENTO PREFERENCIAL';
-      } else {
-        ticketEl.classList.add('ticket-normal');
-        typeEl.textContent = 'ATENDIMENTO NORMAL';
-      }
-    })();
-
+    let db = null;
+    let firebaseReady = false;
     let normalSeq = 0;
     let prefSeq = 0;
     let lastTicket = null;
     let hideTimer = null;
-    let currentFocusedBtn = null;
     let voiceTimer = null;
+    let currentFocusedBtn = null;
+    let currentMobileTicketCode = '';
+    let lastNotifiedMobileCallAt = 0;
+    let audioCtx = null;
 
-    const defaultMsg = "✂️💈 BEM-VINDO À BARBEARIA LC DO CORTE! 🎟️ PEÇA A SENHA COM O BARBEIRO E AGUARDE A SUA VEZ. 🙏 OBRIGADO PELA COMPREENSÃO! ✂️";
-
-    // --- Gerador de QR Code leve em canvas (sem depender de internet externa) ---
-    function generateSimpleMatrix(text) {
-      const size = 25;
-      const matrix = Array.from({ length: size }, () => Array(size).fill(false));
-
-      function placeFinder(r0, c0) {
-        for (let r = -1; r <= 7; r++) {
-          for (let c = -1; c <= 7; c++) {
-            const rr = r0 + r;
-            const cc = c0 + c;
-            if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
-            const onBorder = r === 0 || r === 6 || c === 0 || c === 6;
-            const onCenter = r >= 2 && r <= 4 && c >= 2 && c <= 4;
-            matrix[rr][cc] = onBorder || onCenter;
-          }
+    // --- Web Audio API: Toque Ding-Dong sintetizado (sem depender de arquivo externo) ---
+    function getAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
         }
       }
-
-      placeFinder(0, 0);
-      placeFinder(0, size - 7);
-      placeFinder(size - 7, 0);
-
-      for (let i = 8; i < size - 8; i++) {
-        matrix[6][i] = i % 2 === 0;
-        matrix[i][6] = i % 2 === 0;
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
       }
-
-      let hash = 2166136261;
-      for (let i = 0; i < text.length; i++) {
-        hash ^= text.charCodeAt(i);
-        hash = Math.imul(hash, 16777619);
-      }
-
-      let bitIndex = 0;
-      for (let r = 0; r < size; r++) {
-        for (let c = 0; c < size; c++) {
-          const inTopLeft = r < 9 && c < 9;
-          const inTopRight = r < 9 && c >= size - 8;
-          const inBottomLeft = r >= size - 8 && c < 9;
-          if (inTopLeft || inTopRight || inBottomLeft || r === 6 || c === 6) continue;
-
-          const charCode = text.charCodeAt((r * size + c + bitIndex) % text.length);
-          const mix = ((hash >>> ((bitIndex + r + c) % 24)) ^ (charCode * (r + 3) + c * 7)) & 1;
-          matrix[r][c] = mix === 1;
-          bitIndex++;
-        }
-      }
-
-      return matrix;
+      return audioCtx;
     }
 
-    function renderQrCode(ticketCode, typeText) {
-      const container = document.getElementById('qrContainer');
-      const badge = document.getElementById('qrBadge');
-      if (!container || !badge) return;
+    function playChimeSound() {
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
 
-      if (!ticketCode) {
-        container.innerHTML = '<span style="color:#333;font-weight:bold;text-align:center;font-size:0.85rem;">CHAME<br>UMA SENHA</span>';
-        badge.textContent = 'Aguardando chamada';
-        return;
+        const now = ctx.currentTime;
+        const notes = [
+          { freq: 880, start: 0.0, duration: 0.45 },   // Lá5 ("Ding")
+          { freq: 659.25, start: 0.32, duration: 0.65 } // Mi5 ("Dong")
+        ];
+
+        notes.forEach((note) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(note.freq, now + note.start);
+
+          gain.gain.setValueAtTime(0.0001, now + note.start);
+          gain.gain.exponentialRampToValueAtTime(0.32, now + note.start + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + note.start + note.duration);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+
+          osc.start(now + note.start);
+          osc.stop(now + note.start + note.duration + 0.02);
+        });
+      } catch (e) {}
+    }
+
+    function initFirebaseIfConfigured() {
+      const banner = document.getElementById('firebaseBanner');
+      const statusEl = document.getElementById('firebaseSyncStatus');
+      const hasConfig = Boolean(FIREBASE_CONFIG && FIREBASE_CONFIG.databaseURL && FIREBASE_CONFIG.apiKey);
+
+      if (!hasConfig || typeof window.firebase === 'undefined') {
+        if (banner) banner.classList.add('visible');
+        if (statusEl) statusEl.textContent = 'Modo local (sem Firebase)';
+        return false;
       }
 
-      const baseUrl = window.location.href.split('?')[0];
-      const ticketUrl = `${baseUrl}?senha=${encodeURIComponent(ticketCode)}&tipo=${encodeURIComponent(typeText)}`;
-      const matrix = generateSimpleMatrix(ticketUrl);
-      const scale = 4;
-      const dim = matrix.length * scale;
-
-      const canvas = document.createElement('canvas');
-      canvas.width = dim;
-      canvas.height = dim;
-      const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, dim, dim);
-      ctx.fillStyle = '#000000';
-
-      for (let r = 0; r < matrix.length; r++) {
-        for (let c = 0; c < matrix[r].length; c++) {
-          if (matrix[r][c]) {
-            ctx.fillRect(c * scale, r * scale, scale, scale);
-          }
+      try {
+        if (!window.firebase.apps.length) {
+          window.firebase.initializeApp(FIREBASE_CONFIG);
         }
+        db = window.firebase.database();
+        firebaseReady = true;
+        if (banner) banner.classList.remove('visible');
+        if (statusEl) statusEl.textContent = 'Firebase conectado';
+        return true;
+      } catch (err) {
+        if (banner) banner.classList.add('visible');
+        if (statusEl) statusEl.textContent = 'Erro ao iniciar Firebase';
+        return false;
+      }
+    }
+
+    function pad2(n) {
+      return n < 10 ? '0' + n : String(n);
+    }
+
+    function getCurrentFormattedTime() {
+      const now = new Date();
+      return `${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
+    }
+
+    // --- Relógio e Data compatíveis com Fire TV Stick ---
+    function updateClock() {
+      try {
+        const now = new Date();
+        const clockEl = document.getElementById('clock');
+        const dateEl = document.getElementById('date');
+
+        const hh = pad2(now.getHours());
+        const mm = pad2(now.getMinutes());
+        const ss = pad2(now.getSeconds());
+
+        if (clockEl) {
+          clockEl.textContent = `${hh}:${mm}:${ss}`;
+        }
+
+        if (dateEl) {
+          const dias = ['dom.', 'seg.', 'ter.', 'qua.', 'qui.', 'sex.', 'sáb.'];
+          const diaSemana = dias[now.getDay()] || '';
+          const dia = pad2(now.getDate());
+          const mes = pad2(now.getMonth() + 1);
+          const ano = now.getFullYear();
+          dateEl.textContent = `${diaSemana} ${dia}/${mes}/${ano}`;
+        }
+      } catch (err) {}
+    }
+
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    // --- Geração da URL e QR Code para o Celular (sempre emite uma nova senha ao abrir) ---
+    function buildMobileQrUrl(typeChar) {
+      const targetType = typeChar === 'P' ? 'PREFERENCIAL' : 'NORMAL';
+      const entryNonce = `${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+      try {
+        const baseUrl = new URL(window.location.href);
+        baseUrl.search = '';
+        baseUrl.hash = '';
+        baseUrl.searchParams.set('pegar', '1');
+        baseUrl.searchParams.set('tipo', targetType);
+        baseUrl.searchParams.set('nova', entryNonce);
+        baseUrl.searchParams.set('barbearia', SHOP_NAME);
+        return baseUrl.toString();
+      } catch (e) {
+        return `?pegar=1&tipo=${encodeURIComponent(targetType)}&nova=${encodeURIComponent(entryNonce)}&barbearia=${encodeURIComponent(SHOP_NAME)}`;
+      }
+    }
+
+    function renderQrCodeForTicket(code, typeText, timeStr) {
+      const container = document.getElementById('qrCodeContainer');
+      const caption = document.getElementById('qrCaption');
+      const preview = document.getElementById('qrUrlPreview');
+      if (!container) return;
+
+      const typeChar = String(typeText || '').toUpperCase().includes('PREF') ? 'P' : 'N';
+      const url = buildMobileQrUrl(typeChar);
+      if (preview) {
+        preview.textContent = url;
+      }
+
+      if (caption) {
+        caption.textContent = 'Cada escaneamento gera uma senha nova e única no celular.';
       }
 
       container.innerHTML = '';
-      container.appendChild(canvas);
-      badge.textContent = `Senha: ${ticketCode} (${typeText})`;
+
+      if (typeof window.QRCode === 'function') {
+        try {
+          new window.QRCode(container, {
+            text: url,
+            width: 132,
+            height: 132,
+            colorDark: '#121212',
+            colorLight: '#ffffff',
+            correctLevel: window.QRCode.CorrectLevel.M
+          });
+          return;
+        } catch (err) {
+          // Cai no fallback visual abaixo caso a biblioteca falhe
+        }
+      }
+
+      container.innerHTML = `
+        <div style="width:132px;height:132px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#121212;font-size:0.75rem;font-weight:800;border:2px dashed #121212;border-radius:8px;padding:6px;text-align:center;">
+          <span>QR CODE</span>
+          <span style="font-size:1.15rem;margin-top:4px;">${code || 'NOVA'}</span>
+          <span style="font-size:0.65rem;font-weight:600;margin-top:4px;">${typeText || 'FILA'}</span>
+        </div>
+      `;
     }
 
+    // --- Reserva atômica da próxima senha única (Firebase ou memória local) ---
+    async function reserveNextTicket(typeChar) {
+      const isPref = typeChar === 'P';
+      const counterKey = isPref ? 'prefSeq' : 'normalSeq';
+      const prefix = isPref ? 'P' : 'N';
+      const typeText = isPref ? 'PREFERENCIAL' : 'NORMAL';
+      const timeStr = getCurrentFormattedTime();
+
+      if (firebaseReady && db) {
+        const counterRef = db.ref(`barbearia_lc_do_corte/counters/${counterKey}`);
+        const txResult = await counterRef.transaction((current) => (Number(current) || 0) + 1);
+        const nextNum = Number(txResult.snapshot.val()) || 1;
+        const code = prefix + String(nextNum).padStart(3, '0');
+        const ticketRecord = {
+          code,
+          type: prefix,
+          typeText,
+          time: timeStr,
+          createdAt: Date.now()
+        };
+        await db.ref(`barbearia_lc_do_corte/tickets/${code}`).set(ticketRecord);
+        return ticketRecord;
+      }
+
+      if (isPref) {
+        prefSeq++;
+      } else {
+        normalSeq++;
+      }
+      const nextNum = isPref ? prefSeq : normalSeq;
+      return {
+        code: prefix + String(nextNum).padStart(3, '0'),
+        type: prefix,
+        typeText,
+        time: timeStr,
+        createdAt: Date.now()
+      };
+    }
+
+    function updateMobileCardUI(ticket) {
+      const codeEl = document.getElementById('mobileTicketCode');
+      const typeEl = document.getElementById('mobileTicketType');
+      const timeEl = document.getElementById('mobileTicketTime');
+      const statusEl = document.getElementById('mobileTicketStatus');
+      const alertEl = document.getElementById('mobileCalledAlert');
+
+      currentMobileTicketCode = ticket.code;
+      const isPref = ticket.type === 'P' || String(ticket.typeText || '').toUpperCase().includes('PREF') || String(ticket.code).startsWith('P');
+
+      if (codeEl) {
+        codeEl.textContent = ticket.code;
+        codeEl.style.color = isPref ? 'var(--pref-color)' : 'var(--normal-color)';
+      }
+      if (typeEl) {
+        typeEl.textContent = isPref ? 'PREFERENCIAL' : 'NORMAL';
+        typeEl.style.background = isPref ? 'rgba(233, 30, 99, 0.18)' : 'rgba(33, 150, 243, 0.18)';
+        typeEl.style.color = isPref ? '#ff699c' : '#64b5f6';
+        typeEl.style.border = isPref ? '1px solid rgba(233, 30, 99, 0.45)' : '1px solid rgba(33, 150, 243, 0.45)';
+      }
+      if (timeEl) {
+        timeEl.textContent = ticket.time || getCurrentFormattedTime();
+      }
+      if (statusEl) {
+        statusEl.textContent = 'Senha reservada • Aguardando chamada';
+      }
+      if (alertEl) {
+        alertEl.style.display = 'none';
+      }
+
+      try {
+        const cleanUrl = new URL(window.location.href);
+        cleanUrl.searchParams.delete('pegar');
+        cleanUrl.searchParams.delete('nova');
+        cleanUrl.searchParams.set('senha', ticket.code);
+        cleanUrl.searchParams.set('tipo', isPref ? 'PREFERENCIAL' : 'NORMAL');
+        cleanUrl.searchParams.set('hora', ticket.time || getCurrentFormattedTime());
+        window.history.replaceState({}, '', cleanUrl.toString());
+      } catch (e) {}
+
+      if (firebaseReady && db) {
+        db.ref('barbearia_lc_do_corte/activeCall').on('value', (snap) => {
+          const active = snap.val();
+          const isCalledNow = Boolean(active && active.code === currentMobileTicketCode);
+          if (alertEl) {
+            alertEl.style.display = isCalledNow ? 'block' : 'none';
+          }
+          if (isCalledNow && active.updatedAt && active.updatedAt !== lastNotifiedMobileCallAt) {
+            lastNotifiedMobileCallAt = active.updatedAt;
+            playChimeSound();
+            speakTicket(active.code, active.typeText || 'NORMAL');
+            if (navigator.vibrate) {
+              navigator.vibrate([250, 120, 250]);
+            }
+          }
+          if (statusEl) {
+            statusEl.textContent = isCalledNow
+              ? `CHAMANDO AGORA (${active.time || ''})`
+              : (active && active.code ? `Chamando senha ${active.code} no painel` : 'Aguardando chamada');
+          }
+        });
+      }
+    }
+
+    async function claimNextTicketForMobile(forcedType) {
+      getAudioContext();
+      const statusEl = document.getElementById('mobileTicketStatus');
+      const btnClaim = document.getElementById('btnClaimAnother');
+      if (btnClaim) btnClaim.disabled = true;
+      if (statusEl) statusEl.textContent = 'Gerando nova senha única...';
+
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const tipoParam = String(forcedType || params.get('tipo') || 'NORMAL').toUpperCase();
+        const typeChar = tipoParam.includes('PREF') || tipoParam === 'P' ? 'P' : 'N';
+        const ticket = await reserveNextTicket(typeChar);
+        updateMobileCardUI(ticket);
+      } catch (err) {
+        if (statusEl) statusEl.textContent = 'Não foi possível gerar senha agora. Tente novamente.';
+      } finally {
+        if (btnClaim) btnClaim.disabled = false;
+      }
+    }
+
+    // --- Modo Celular: toda vez que entra ou atualiza, emite uma nova senha única ---
+    function checkMobileTicketMode() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const hasMobileIntent = params.has('pegar') || params.has('senha') || params.has('nova');
+        if (!hasMobileIntent) return false;
+
+        const barbeariaParam = params.get('barbearia') || SHOP_NAME;
+        document.body.classList.remove('panel-mode');
+        document.body.classList.add('mobile-mode');
+
+        const shopEl = document.getElementById('mobileShopName');
+        if (shopEl) shopEl.textContent = `✂️ ${barbeariaParam} 💈`;
+
+        claimNextTicketForMobile(params.get('tipo'));
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function openFullPanel() {
+      try {
+        const cleanUrl = new URL(window.location.href);
+        cleanUrl.search = '';
+        window.location.href = cleanUrl.toString();
+      } catch (e) {
+        window.location.search = '';
+      }
+    }
+
+    // --- Navegação por Setas no Controle do Fire TV Stick ---
     function getVisibleButtons() {
       return Array.from(document.querySelectorAll('button')).filter((btn) => {
         const style = window.getComputedStyle(btn);
@@ -608,7 +977,6 @@
       const topButtons = visible.filter((b) => b.dataset.navRow === 'top');
       const bottomButtons = visible.filter((b) => b.dataset.navRow === 'bottom');
       const isInTop = topButtons.includes(active);
-      const isInBottom = bottomButtons.includes(active);
 
       if (direction === 'ArrowRight' || direction === 'ArrowLeft') {
         const row = isInTop ? topButtons : bottomButtons;
@@ -620,104 +988,79 @@
         return;
       }
 
-      if (direction === 'ArrowUp') {
-        if (topButtons.length) applyFocus(topButtons[0]);
+      if (direction === 'ArrowUp' && topButtons.length) {
+        applyFocus(topButtons[0]);
         return;
       }
 
-      if (direction === 'ArrowDown') {
-        if (bottomButtons.length) applyFocus(bottomButtons[0]);
+      if (direction === 'ArrowDown' && bottomButtons.length) {
+        applyFocus(bottomButtons[0]);
       }
     }
 
-    function pad2(n) {
-      return n < 10 ? '0' + n : String(n);
-    }
+    // --- Chamada de Senhas ---
+    async function callTicket(type) {
+      const ticket = await reserveNextTicket(type);
+      lastTicket = { code: ticket.code, type: ticket.type, typeText: ticket.typeText, time: ticket.time };
 
-    // --- Relógio e Data ---
-    function updateClock() {
-      try {
-        const now = new Date();
-        const clockEl = document.getElementById('clock');
-        const dateEl = document.getElementById('date');
-
-        const hh = pad2(now.getHours());
-        const mm = pad2(now.getMinutes());
-        const ss = pad2(now.getSeconds());
-
-        if (clockEl) clockEl.textContent = `${hh}:${mm}:${ss}`;
-
-        if (dateEl) {
-          const dias = ['dom.', 'seg.', 'ter.', 'qua.', 'qui.', 'sex.', 'sáb.'];
-          const diaSemana = dias[now.getDay()] || '';
-          const dia = pad2(now.getDate());
-          const mes = pad2(now.getMonth() + 1);
-          const ano = now.getFullYear();
-          dateEl.textContent = `${diaSemana} ${dia}/${mes}/${ano}`;
-        }
-      } catch (err) {}
-    }
-
-    updateClock();
-    setInterval(updateClock, 1000);
-
-    // --- Sistema de Chamada de Senha ---
-    function callTicket(type) {
-      let ticketCode = "";
-      let typeText = "";
-
-      if (type === 'N') {
-        normalSeq++;
-        ticketCode = 'N' + String(normalSeq).padStart(3, '0');
-        typeText = "NORMAL";
-      } else {
-        prefSeq++;
-        ticketCode = 'P' + String(prefSeq).padStart(3, '0');
-        typeText = "PREFERENCIAL";
+      if (firebaseReady && db) {
+        db.ref('barbearia_lc_do_corte/activeCall').set({
+          code: ticket.code,
+          type: ticket.type,
+          typeText: ticket.typeText,
+          time: ticket.time,
+          updatedAt: Date.now()
+        }).catch(() => {});
       }
 
-      lastTicket = { code: ticketCode, type: type, typeText: typeText };
-      triggerCallUI(ticketCode, type, typeText, true);
+      triggerCallUI(ticket.code, ticket.type, ticket.typeText, ticket.time, true);
     }
 
     function repeatLastTicket() {
       if (!lastTicket) return;
-      triggerCallUI(lastTicket.code, lastTicket.type, lastTicket.typeText, false);
+      const timeStr = getCurrentFormattedTime();
+      if (firebaseReady && db) {
+        db.ref('barbearia_lc_do_corte/activeCall').set({
+          code: lastTicket.code,
+          type: lastTicket.type,
+          typeText: lastTicket.typeText,
+          time: timeStr,
+          updatedAt: Date.now()
+        }).catch(() => {});
+      }
+      triggerCallUI(lastTicket.code, lastTicket.type, lastTicket.typeText, timeStr, false);
     }
 
-    function triggerCallUI(ticketCode, type, typeText, addToHistoryList) {
+    function triggerCallUI(ticketCode, type, typeText, timeStr, addToHistoryList) {
       const ticketElem = document.getElementById('currentTicket');
       const cardElem = document.getElementById('callCard');
 
       ticketElem.textContent = ticketCode;
-      ticketElem.className = "current-ticket " + (type === 'N' ? 'ticket-normal' : 'ticket-pref');
+      ticketElem.className = 'current-ticket ' + (type === 'N' ? 'ticket-normal' : 'ticket-pref');
       cardElem.classList.add('active');
 
-      renderQrCode(ticketCode, typeText);
+      renderQrCodeForTicket(ticketCode, typeText, timeStr);
 
-      const audio = document.getElementById('dingDong');
-      if (audio) {
-        audio.currentTime = 0;
-        audio.play().catch(() => {});
-      }
-
+      playChimeSound();
       speakTicket(ticketCode, typeText);
       updateTicker(`📢📢 ATENÇÃO: SENHA ${typeText} ${ticketCode}, DIRIGIR-SE À BANCADA 💈✂️`, true);
 
       if (addToHistoryList) {
-        addHistory(ticketCode, typeText);
+        addHistory(ticketCode, typeText, timeStr);
       }
 
       clearTimeout(hideTimer);
       hideTimer = setTimeout(() => {
-        ticketElem.textContent = "---";
-        ticketElem.className = "current-ticket";
+        ticketElem.textContent = '---';
+        ticketElem.className = 'current-ticket';
         cardElem.classList.remove('active');
-        updateTicker(defaultMsg, false);
+        updateTicker(DEFAULT_TICKER_MSG, false);
       }, 30000);
     }
 
-    // --- Falar a Senha ---
+    // --- Falar a Senha (Web Speech API com fallback automático de API de Áudio TTS para Fire TV Stick) ---
+    let ttsFallbackAudio = null;
+
     function pickPtBrVoice() {
       if (!('speechSynthesis' in window)) return null;
       const voices = window.speechSynthesis.getVoices() || [];
@@ -729,27 +1072,84 @@
       );
     }
 
+    if ('speechSynthesis' in window && typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
+      window.speechSynthesis.onvoiceschanged = () => {
+        pickPtBrVoice();
+      };
+    }
+
+    function playOnlineTtsFallback(phrase) {
+      try {
+        if (ttsFallbackAudio) {
+          ttsFallbackAudio.pause();
+          ttsFallbackAudio.src = '';
+        }
+        const encoded = encodeURIComponent(phrase);
+        const ttsUrl = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=pt-BR&q=${encoded}`;
+        ttsFallbackAudio = new Audio(ttsUrl);
+        ttsFallbackAudio.playbackRate = 0.92;
+        ttsFallbackAudio.play().catch(() => {});
+      } catch (e) {}
+    }
+
     function speakTicket(code, typeText) {
-      if (!('speechSynthesis' in window)) return;
       clearTimeout(voiceTimer);
 
       voiceTimer = setTimeout(() => {
+        const spacedCode = String(code).split('').join(' ');
+        const phrase = `Senha ${typeText.toLowerCase()}, ${spacedCode}`;
+
+        const hasSpeechApi = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
+        const voices = hasSpeechApi ? (window.speechSynthesis.getVoices() || []) : [];
+
+        if (!hasSpeechApi || voices.length === 0) {
+          playOnlineTtsFallback(phrase);
+          return;
+        }
+
         try {
-          if (window.speechSynthesis.paused) window.speechSynthesis.resume();
-          const spacedCode = String(code).split('').join(' ');
-          const utterance = new SpeechSynthesisUtterance(`Senha ${typeText.toLowerCase()}, ${spacedCode}`);
+          let started = false;
+          window.speechSynthesis.cancel();
+          if (window.speechSynthesis.paused) {
+            window.speechSynthesis.resume();
+          }
+
+          const utterance = new SpeechSynthesisUtterance(phrase);
           utterance.lang = 'pt-BR';
-          utterance.rate = 0.72;
+          utterance.rate = 0.78;
+          utterance.pitch = 1.0;
+          utterance.volume = 1.0;
+
           const voice = pickPtBrVoice();
-          if (voice) utterance.voice = voice;
+          if (voice) {
+            utterance.voice = voice;
+          }
+
+          utterance.onstart = () => {
+            started = true;
+          };
+          utterance.onerror = () => {
+            if (!started) playOnlineTtsFallback(phrase);
+          };
+
           window.speechSynthesis.speak(utterance);
-        } catch (e) {}
-      }, 1100);
+
+          // Se o navegador do Fire Stick aceitar o objeto mas não iniciar o áudio em 700ms, usa a API de áudio online
+          setTimeout(() => {
+            if (!started && !window.speechSynthesis.speaking) {
+              playOnlineTtsFallback(phrase);
+            }
+          }, 700);
+        } catch (e) {
+          playOnlineTtsFallback(phrase);
+        }
+      }, 950);
     }
 
     // --- Atualizar Letreiro em Loop Contínuo ---
     function updateTicker(text, isFast) {
       const track = document.getElementById('tickerTrack');
+      if (!track) return;
       track.className = 'ticker-track';
       track.style.animation = 'none';
       track.innerHTML = '';
@@ -767,14 +1167,13 @@
     }
 
     // --- Histórico de Atendimentos ---
-    function addHistory(code, type) {
+    function addHistory(code, type, timeStr) {
       const historyList = document.getElementById('historyList');
+      if (!historyList) return;
       const li = document.createElement('li');
       li.className = 'history-item';
 
-      const now = new Date();
-      const time = `${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
-
+      const time = timeStr || getCurrentFormattedTime();
       li.innerHTML = `<span>${code} <small>(${type})</small></span> <span style="color:#888; font-size: 0.95rem">${time}</span>`;
 
       historyList.insertBefore(li, historyList.firstChild);
@@ -801,6 +1200,8 @@
 
     // --- Eventos de Controle Remoto (Fire Stick) ---
     document.addEventListener('keydown', (event) => {
+      if (document.body.classList.contains('mobile-mode')) return;
+
       switch (event.key) {
         case 'ArrowUp':
         case 'ArrowDown':
@@ -834,10 +1235,13 @@
     });
 
     window.addEventListener('load', () => {
-      if (document.body.classList.contains('mobile-view')) return;
-      updateTicker(defaultMsg, false);
-      renderQrCode(null, null);
-      applyFocus(document.getElementById('btnNormal'));
+      initFirebaseIfConfigured();
+      const isMobileTicket = checkMobileTicketMode();
+      if (!isMobileTicket) {
+        updateTicker(DEFAULT_TICKER_MSG, false);
+        renderQrCodeForTicket('N001', 'NORMAL', getCurrentFormattedTime());
+        applyFocus(document.getElementById('btnNormal'));
+      }
     });
   </script>
 </body>
