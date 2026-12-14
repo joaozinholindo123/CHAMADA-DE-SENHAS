@@ -1051,6 +1051,7 @@
     function playOnlineTtsFallback(phrase) {
       const ttsEndpoints = [
         `https://api.streamelements.com/kappa/v2/speech?voice=Camila&text=${encodeURIComponent(phrase)}`,
+        `https://api.streamelements.com/kappa/v2/speech?voice=Vitoria&text=${encodeURIComponent(phrase)}`,
         `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=pt-BR&q=${encodeURIComponent(phrase)}`
       ];
 
@@ -1063,7 +1064,7 @@
           }
           const audio = new Audio(ttsEndpoints[index]);
           ttsFallbackAudio = audio;
-          audio.playbackRate = 0.95;
+          audio.playbackRate = 0.96;
           audio.onerror = () => tryEndpoint(index + 1);
           const playPromise = audio.play();
           if (playPromise && typeof playPromise.catch === 'function') {
@@ -1114,6 +1115,7 @@
             }
           }
 
+          // No Fire TV Stick sem voz pt-BR nativa, usa áudio TTS em pt-BR (Camila / Vitória / Google pt-BR)
           playOnlineTtsFallback(phrase);
         }, 420);
       } catch (e) {}
