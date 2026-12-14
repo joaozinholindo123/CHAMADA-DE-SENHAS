@@ -68,34 +68,12 @@
       border-radius: 5px;
       cursor: pointer;
       transition: 0.2s;
+      font-weight: bold;
     }
 
     .btn-header:hover {
       background: var(--accent-gold);
       color: black;
-    }
-
-    /* Zona Hover para Maximizar */
-    .fullscreen-trigger {
-      position: fixed;
-      top: 0;
-      right: 0;
-      width: 100px;
-      height: 60px;
-      z-index: 100;
-      display: flex;
-      justify-content: flex-end;
-      align-items: center;
-      padding-right: 10px;
-    }
-
-    .fullscreen-trigger #btnFullscreen {
-      opacity: 0;
-      transition: opacity 0.3s;
-    }
-
-    .fullscreen-trigger:hover #btnFullscreen {
-      opacity: 1;
     }
 
     /* Oculta botão em Tela Cheia */
@@ -111,42 +89,28 @@
       height: calc(100vh - 120px);
     }
 
-    /* Lado Esquerdo: Vídeo */
-    .left-panel {
-      flex: 1.2;
-      background: #000;
-      position: relative;
-    }
-
-    .left-panel iframe {
-      width: 100%;
-      height: 100%;
-      border: none;
-    }
-
-    /* Lado Direito: Senhas */
-    .right-panel {
-      flex: 1;
+    /* Painel Principal de Senhas */
+    .call-panel {
+      flex: 1.3;
       background-color: var(--bg-dark);
-      padding: 20px;
+      padding: 25px;
       display: flex;
       flex-direction: column;
       gap: 20px;
-      border-left: 1px solid #333;
     }
 
     /* Display Senha Atual */
     .current-call {
       background: var(--card-bg);
       border-radius: 12px;
-      padding: 20px;
+      padding: 25px;
       text-align: center;
       border: 2px solid #333;
       flex: 1;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
     }
 
     .current-call.active {
@@ -161,7 +125,7 @@
     }
 
     .current-title {
-      font-size: 1.2rem;
+      font-size: 1.3rem;
       color: var(--text-gray);
       text-transform: uppercase;
       letter-spacing: 2px;
@@ -169,9 +133,10 @@
     }
 
     .current-ticket {
-      font-size: 5rem;
+      font-size: 6.5rem;
       font-weight: 800;
       color: var(--accent-gold);
+      line-height: 1.1;
     }
 
     .ticket-normal { color: var(--normal-color); }
@@ -180,13 +145,13 @@
     /* Controles de Atendimento */
     .controls {
       display: flex;
-      gap: 10px;
+      gap: 15px;
     }
 
     .btn-call {
       flex: 1;
-      padding: 15px;
-      font-size: 1.1rem;
+      padding: 18px;
+      font-size: 1.2rem;
       font-weight: bold;
       border: none;
       border-radius: 8px;
@@ -199,22 +164,26 @@
     .btn-normal { background-color: var(--normal-color); }
     .btn-pref { background-color: var(--pref-color); }
 
-    /* Histórico */
+    /* Histórico Lateral */
     .history-panel {
+      flex: 0.7;
       background: var(--card-bg);
+      margin: 25px 25px 25px 0;
       border-radius: 12px;
-      padding: 15px;
-      flex: 1;
+      padding: 20px;
+      border: 1px solid #333;
       display: flex;
       flex-direction: column;
     }
 
     .history-title {
-      font-size: 1rem;
+      font-size: 1.1rem;
       color: var(--text-gray);
-      margin-bottom: 10px;
+      margin-bottom: 12px;
       border-bottom: 1px solid #333;
-      padding-bottom: 5px;
+      padding-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
     }
 
     .history-list {
@@ -228,9 +197,10 @@
     .history-item {
       display: flex;
       justify-content: space-between;
+      align-items: center;
       background: #282828;
-      padding: 10px 15px;
-      border-radius: 6px;
+      padding: 12px 16px;
+      border-radius: 8px;
       font-size: 1.3rem;
       font-weight: bold;
     }
@@ -279,24 +249,14 @@
     <div class="time-display" id="clock">00:00:00</div>
     <div class="header-right">
       <div class="date-display" id="date">--/--/----</div>
-      <button class="btn-header" onclick="changePlaylist()">🎵 Playlist</button>
+      <button class="btn-header" id="btnFullscreen" onclick="toggleFullscreen()">🗖 Maximizar</button>
     </div>
   </header>
 
-  <!-- Zona Hover de Maximizar (Canto Superior Direito) -->
-  <div class="fullscreen-trigger">
-    <button class="btn-header" id="btnFullscreen" onclick="toggleFullscreen()">🗖 Maximizar</button>
-  </div>
-
   <!-- Layout Conteúdo -->
   <main>
-    <!-- Playlist YouTube (Div para API do YouTube) -->
-    <section class="left-panel">
-      <div id="ytPlayer"></div>
-    </section>
-
-    <!-- Painel de Senhas e Controles -->
-    <section class="right-panel">
+    <!-- Painel Principal de Senhas e Controles -->
+    <section class="call-panel">
       <!-- Display Principal -->
       <div class="current-call" id="callCard">
         <div class="current-title">Senha Atual</div>
@@ -308,15 +268,15 @@
         <button class="btn-call btn-normal" onclick="callTicket('N')">+ Normal</button>
         <button class="btn-call btn-pref" onclick="callTicket('P')">+ Preferencial</button>
       </div>
-
-      <!-- Histórico -->
-      <div class="history-panel">
-        <div class="history-title">Últimas Chamadas</div>
-        <ul class="history-list" id="historyList">
-          <!-- Histórico dinâmico -->
-        </ul>
-      </div>
     </section>
+
+    <!-- Histórico -->
+    <aside class="history-panel">
+      <div class="history-title">Últimas Chamadas</div>
+      <ul class="history-list" id="historyList">
+        <!-- Histórico dinâmico -->
+      </ul>
+    </aside>
   </main>
 
   <!-- Rodapé / Letreiro -->
@@ -329,39 +289,19 @@
   <!-- Áudio Local -->
   <audio id="dingDong" src="sinal.wav" preload="auto"></audio>
 
-  <!-- Carrega a API de Iframe do YouTube -->
-  <script src="https://www.youtube.com/iframe_api"></script>
-
   <script>
-    // --- Variáveis de Estado e Player ---
-    let player;
+    // --- Variáveis de Estado ---
     let normalSeq = 0;
     let prefSeq = 0;
     let hideTimer = null;
 
     const defaultMsg = "BEM-VINDO À BARBEARIA LC DO CORTE! PEÇA A SENHA COM O BARBEIRO E AGUARDE A SUA VEZ. OBRIGADO PELA COMPREENSÃO!";
 
-    // Inicialização da API do YouTube
-    function onYouTubeIframeAPIReady() {
-      player = new YT.Player('ytPlayer', {
-        playerVars: {
-          'listType': 'playlist',
-          'list': 'PLTm_jX7WhHi8',
-          'autoplay': 1,
-          'controls': 1,
-          'modestbranding': 1,
-          'playsinline': 1,
-          'fs': 0,
-          'loop': 1
-        }
-      });
-    }
-
     // --- Relógio e Data ---
     function updateClock() {
       const now = new Date();
       document.getElementById('clock').textContent = now.toLocaleTimeString('pt-BR');
-      
+
       const options = { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' };
       document.getElementById('date').textContent = now.toLocaleDateString('pt-BR', options);
     }
@@ -386,136 +326,6 @@
       // 1. Atualiza Display Principal
       const ticketElem = document.getElementById('currentTicket');
       const cardElem = document.getElementById('callCard');
-      
+
       ticketElem.textContent = ticketCode;
-      ticketElem.className = "current-ticket " + (type === 'N' ? 'ticket-normal' : 'ticket-pref');
-      cardElem.classList.add('active');
-
-      // 2. PAUSA O VÍDEO DO YOUTUBE
-      if (player && typeof player.pauseVideo === 'function') {
-        player.pauseVideo();
-      }
-
-      // 3. Toca Áudio "Ding Dong" Local
-      const audio = document.getElementById('dingDong');
-      audio.currentTime = 0;
-      audio.play().catch(e => console.log("Interação prévia do usuário necessária para áudio automático."));
-
-      // 4. Síntese de Voz (Falar pausadamente EX: "P 0 0 1")
-      speakTicket(ticketCode);
-
-      // 5. Atualiza Letreiro para MODO CHAMADA
-      updateTicker(`📢📢 ATENÇÃO: SENHA ${typeText} ${ticketCode}, DIRIGIR-SE À BANCADA`, true);
-
-      // 6. Adiciona ao Histórico
-      addHistory(ticketCode, typeText);
-
-      // 7. Reset após 30 segundos
-      clearTimeout(hideTimer);
-      hideTimer = setTimeout(() => {
-        ticketElem.textContent = "---";
-        ticketElem.className = "current-ticket";
-        cardElem.classList.remove('active');
-        updateTicker(defaultMsg, false);
-      }, 30000);
-    }
-
-    // --- Falar a Senha e Retomar o Vídeo ao Final ---
-    function speakTicket(code) {
-      if ('speechSynthesis' in window) {
-        // Cancela qualquer fala anterior em andamento
-        window.speechSynthesis.cancel();
-
-        const spacedCode = code.split('').join(' ');
-        const message = new SpeechSynthesisUtterance(`Senha, ${spacedCode}`);
-        
-        message.lang = 'pt-BR';
-        message.rate = 0.7; // Fala pausada/lenta
-
-        // Evento disparado quando a voz TERMINA de falar
-        message.onend = function() {
-          if (player && typeof player.playVideo === 'function') {
-            player.playVideo(); // Retoma o vídeo automaticamente
-          }
-        };
-
-        // Evento de erro (caso haja falha, retoma o vídeo para não travar travado)
-        message.onerror = function() {
-          if (player && typeof player.playVideo === 'function') {
-            player.playVideo();
-          }
-        };
-        
-        // Aguarda 1s para o som do ding dong tocar antes da voz começar
-        setTimeout(() => {
-          window.speechSynthesis.speak(message);
-        }, 1200);
-      } else {
-        // Caso o navegador não suporte síntese de voz, despausa o vídeo após 3 segundos
-        setTimeout(() => {
-          if (player && typeof player.playVideo === 'function') {
-            player.playVideo();
-          }
-        }, 3000);
-      }
-    }
-
-    // --- Atualizar Letreiro Dinâmico ---
-    function updateTicker(text, isFast) {
-      const ticker = document.getElementById('tickerText');
-      
-      ticker.style.animation = 'none';
-      ticker.offsetHeight; /* hack para forçar re-flow */
-      
-      ticker.textContent = text;
-      ticker.className = 'ticker-text ' + (isFast ? 'speed-fast' : 'speed-slow');
-    }
-
-    // --- Histórico de Atendimentos ---
-    function addHistory(code, type) {
-      const historyList = document.getElementById('historyList');
-      const li = document.createElement('li');
-      li.className = 'history-item';
-      
-      const time = new Date().toLocaleTimeString('pt-BR', {hour: '2-digit', minute:'2-digit'});
-      
-      li.innerHTML = `<span>${code} <small>(${type})</small></span> <span style="color:#888; font-size: 0.9rem">${time}</span>`;
-      
-      historyList.insertBefore(li, historyList.firstChild);
-
-      if (historyList.children.length > 5) {
-        historyList.removeChild(historyList.lastChild);
-      }
-    }
-
-    // --- Mudar Playlist/Vídeo no YouTube ---
-    function changePlaylist() {
-      const newUrl = prompt("Cole o ID da Playlist ou o Link do Vídeo/Playlist do YouTube:");
-      if (newUrl && player) {
-        if (newUrl.includes("list=")) {
-          const listId = newUrl.split("list=")[1].split("&")[0];
-          player.loadPlaylist({ list: listId, listType: 'playlist' });
-        } else if (newUrl.includes("v=")) {
-          const videoId = newUrl.split("v=")[1].split("&")[0];
-          player.loadVideoById(videoId);
-        } else {
-          player.loadVideoById(newUrl);
-        }
-      }
-    }
-
-    // --- Tela Cheia (Fullscreen) ---
-    function toggleFullscreen() {
-      if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen().catch(err => {
-          alert(`Erro ao tentar entrar em tela cheia: ${err.message}`);
-        });
-      } else {
-        if (document.exitFullscreen) {
-          document.exitFullscreen();
-        }
-      }
-    }
-  </script>
-</body>
-</html>
+      ticketElem.className = "current-
