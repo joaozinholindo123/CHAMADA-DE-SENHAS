@@ -196,11 +196,19 @@
       font-size: 0.95rem;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.08s ease, background 0.15s ease;
+      outline: none;
+      transition: transform 0.08s ease, background 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
     }
 
     button:hover {
       background: #223059;
+    }
+
+    button:focus-visible,
+    button.nav-focused {
+      border-color: #facc15;
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.45);
+      background: #253666;
     }
 
     button:active {
@@ -214,6 +222,13 @@
     }
 
     button.primary:hover {
+      background: #0369a1;
+    }
+
+    button.primary:focus-visible,
+    button.primary.nav-focused {
+      border-color: #facc15;
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.55);
       background: #0369a1;
     }
 
@@ -379,10 +394,10 @@
           <div id="ticketCountdown" class="timer-info">Aguardando chamada</div>
         </div>
 
-        <div class="controls">
-          <button id="btnCallNext" class="primary" type="button">Chamar Próxima</button>
-          <button id="btnReset" type="button">Reiniciar</button>
-          <button id="btnFullscreen" type="button">Maximizar Tela</button>
+        <div class="controls" role="group" aria-label="Controles do painel">
+          <button id="btnCallNext" class="primary nav-item" type="button">Chamar Próxima</button>
+          <button id="btnReset" class="nav-item" type="button">Reiniciar</button>
+          <button id="btnFullscreen" class="nav-item" type="button">Maximizar Tela</button>
         </div>
       </section>
 
@@ -407,7 +422,7 @@
 
     <footer>
       <div id="tickerText" class="ticker-text">Atendimento por ordem de chegada — Fila Normal ativa.</div>
-      <div class="remote-hint">Fire TV: Retroceder = Chamar | Pause = Reiniciar | Avançar = Tela Cheia</div>
+      <div class="remote-hint">Setas = Navegar | Fire TV: Retroceder = Chamar | Pause = Reiniciar | Avançar = Tela Cheia</div>
     </footer>
   </div>
 
@@ -449,12 +464,35 @@
     const firebaseStatusEl = document.getElementById("firebaseStatus");
     const somMp3El = document.getElementById("somMp3");
 
+    const navButtons = Array.from(document.querySelectorAll(".nav-item"));
+    let navIndex = 0;
+
     let lastNumber = 0;
     let activeTicket = null; // { code: "N001", calledAt: number }
     let historyItems = []; // { code: "N001", time: "20:05:10" }
     let db = null;
     let painelDocRef = null;
     let isRemoteUpdate = false;
+
+    function updateNavFocus(newIndex) {
+      if (!navButtons.length) return;
+      navIndex = ((newIndex % navButtons.length) + navButtons.length) % navButtons.length;
+      navButtons.forEach((btn, idx) => {
+        btn.classList.toggle("nav-focused", idx === navIndex);
+      });
+      navButtons[navIndex].focus({ preventScroll: true });
+    }
+
+    navButtons.forEach((btn, idx) => {
+      btn.addEventListener("focus", () => {
+        navIndex = idx;
+        navButtons.forEach((b, i) => b.classList.toggle("nav-focused", i === navIndex));
+      });
+      btn.addEventListener("mouseenter", () => {
+        navIndex = idx;
+        navButtons.forEach((b, i) => b.classList.toggle("nav-focused", i === navIndex));
+      });
+    });
 
     function formatTime(date = new Date()) {
       return date.toLocaleTimeString("pt-BR", {
@@ -548,7 +586,6 @@
     }
 
     function callNextTicket(fromRemote = false) {
-      // Se já havia senha ativa antes de chamar a próxima, arquiva no histórico
       if (activeTicket && activeTicket.code) {
         pushToHistory(activeTicket.code, formatTime(new Date(activeTicket.calledAt)));
       }
@@ -640,7 +677,6 @@
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, size, size);
 
-      // Matriz de bits determinística a partir da URL
       const grid = Array.from({ length: modules }, () => Array(modules).fill(false));
 
       let hash = 2166136261;
@@ -656,7 +692,6 @@
         }
       }
 
-      // Padrões posicionais nos 3 cantos (7x7)
       function drawFinder(startR, startC) {
         for (let r = -1; r <= 7; r++) {
           for (let c = -1; c <= 7; c++) {
@@ -683,7 +718,6 @@
       drawFinder(0, modules - 7);
       drawFinder(modules - 7, 0);
 
-      // Linhas de sincronismo (timing patterns)
       for (let i = 8; i < modules - 8; i++) {
         grid[6][i] = i % 2 === 0;
         grid[i][6] = i % 2 === 0;
@@ -703,11 +737,24 @@
       }
     }
 
-    // Comandos do controle Fire TV Stick
+    // Navegação por setas + comandos do controle Fire TV Stick
     window.addEventListener("keydown", (e) => {
       const key = e.key || "";
       const code = e.code || "";
       const keyCode = e.keyCode || 0;
+
+      // Setas para navegar entre os controles
+      if (key === "ArrowRight" || key === "ArrowDown" || keyCode === 39 || keyCode === 40) {
+        e.preventDefault();
+        updateNavFocus(navIndex + 1);
+        return;
+      }
+
+      if (key === "ArrowLeft" || key === "ArrowUp" || keyCode === 37 || keyCode === 38) {
+        e.preventDefault();
+        updateNavFocus(navIndex - 1);
+        return;
+      }
 
       // Retroceder: Chamar
       if (
@@ -818,6 +865,7 @@
     renderHistory();
     updateClock();
     tickTicketLifecycle();
+    updateNavFocus(0);
     setInterval(updateClock, 1000);
     setInterval(tickTicketLifecycle, 100);
     initFirebase();
