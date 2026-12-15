@@ -1,1295 +1,362 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Painel de Senhas - Fila Normal</title>
-  <style>
-    :root {
-      --bg: #0b1020;
-      --panel: #131b33;
-      --panel-2: #182240;
-      --border: #283663;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --ok: #22c55e;
-      --alert-red: #ef4444;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel de Chamadas</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  body { background: #0b1120; color: #f8fafc; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+  /* Barra Superior Discreta (Controle Fire TV) */
+  header { display: flex; justify-content: space-between; align-items: center; padding: 10px 20px; background: #1e293b; border-bottom: 1px solid #334155; }
+  .status { font-size: 0.9rem; color: #38bdf8; font-weight: bold; }
+  .controles { display: flex; gap: 10px; }
+  button { background: #334155; color: #fff; border: 2px solid transparent; padding: 8px 16px; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; }
+  button.primario { background: #2563eb; }
+  button:focus { outline: none; border-color: #facc15; box-shadow: 0 0 12px #facc15; transform: scale(1.05); }
 
-    html, body {
-      width: 100%;
-      height: 100%;
-      background: var(--bg);
-      color: var(--text);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      overflow: hidden;
-    }
+  /* Área Principal Dividida */
+  main { flex: 1; display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; padding: 16px; overflow: hidden; }
 
-    .app {
-      width: 100vw;
-      height: 100vh;
-      display: grid;
-      grid-template-rows: auto 1fr auto;
-      gap: 16px;
-      padding: 18px 22px;
-    }
+  /* LADO ESQUERDO: Senha Atual */
+  .painel-esquerdo { background: #1e293b; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 3px solid #334155; position: relative; transition: opacity 0.5s ease; }
+  .espera { font-size: 2rem; color: #64748b; text-align: center; padding: 20px; }
+  .senha-box { display: none; flex-direction: column; align-items: center; justify-content: center; width: 100%; height: 100%; border-radius: 13px; text-align: center; }
+  .senha-box.ativa { display: flex; }
+  .senha-titulo { font-size: 2rem; text-transform: uppercase; letter-spacing: 3px; opacity: 0.9; }
+  .senha-numero { font-size: 9rem; font-weight: 900; line-height: 1.1; margin: 10px 0; }
+  .senha-bancada { font-size: 2.5rem; font-weight: bold; background: rgba(0,0,0,0.25); padding: 10px 30px; border-radius: 12px; }
 
-    /* Cabeçalho superior */
-    header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 20px;
-      gap: 16px;
-    }
+  /* Animação Piscar Vermelho e Branco por 3s */
+  @keyframes piscarAlerta {
+    0%, 49% { background: #dc2626; color: #ffffff; }
+    50%, 100% { background: #ffffff; color: #dc2626; }
+  }
+  .piscando { animation: piscarAlerta 0.5s infinite; }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+  /* LADO DIREITO: QR Code em cima + Histórico embaixo */
+  .painel-direito { display: flex; flex-direction: column; gap: 16px; overflow: hidden; }
 
-    .badge {
-      background: rgba(56, 189, 248, 0.16);
-      color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.4);
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-weight: 700;
-      font-size: 0.9rem;
-      letter-spacing: 0.04em;
-    }
+  .qr-card { background: #1e293b; border-radius: 16px; padding: 14px; display: flex; align-items: center; gap: 16px; border: 2px solid #334155; }
+  #qrcode { background: #ffffff; padding: 8px; border-radius: 10px; flex-shrink: 0; }
+  .qr-texto h2 { font-size: 1.25rem; color: #38bdf8; margin-bottom: 4px; }
+  .qr-texto p { font-size: 0.95rem; color: #cbd5e1; line-height: 1.3; }
+  .fila-info { margin-top: 6px; font-weight: bold; color: #facc15; font-size: 1rem; }
 
-    .title {
-      font-size: 1.2rem;
-      font-weight: 700;
-    }
+  .historico-card { flex: 1; background: #1e293b; border-radius: 16px; padding: 16px; border: 2px solid #334155; display: flex; flex-direction: column; overflow: hidden; }
+  .historico-card h2 { font-size: 1.3rem; color: #94a3b8; border-bottom: 1px solid #334155; padding-bottom: 8px; margin-bottom: 10px; }
+  .lista-historico { list-style: none; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
+  .item-hist { display: flex; justify-content: space-between; align-items: center; background: #0f172a; padding: 12px 16px; border-radius: 10px; font-size: 1.4rem; font-weight: bold; }
+  .item-hist span:first-child { color: #38bdf8; }
+  .item-hist span:last-child { color: #e2e8f0; font-size: 1.1rem; }
 
-    .status-group {
-      display: flex;
-      align-items: center;
-      gap: 18px;
-      font-size: 0.95rem;
-      color: var(--muted);
-    }
+  /* RODAPÉ: Letreiro + Alerta da Chamada */
+  footer { background: #020617; border-top: 2px solid #334155; height: 64px; display: flex; align-items: center; overflow: hidden; padding: 0 20px; }
+  .letreiro-chamada { display: none; width: 100%; text-align: center; font-size: 1.8rem; font-weight: bold; color: #facc15; }
+  .letreiro-rolante { width: 100%; white-space: nowrap; overflow: hidden; font-size: 1.5rem; color: #e2e8f0; }
+  .letreiro-rolante span { display: inline-block; padding-left: 100%; animation: rolar 18s linear infinite; }
+  @keyframes rolar { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
 
-    .clock {
-      font-variant-numeric: tabular-nums;
-      font-weight: 700;
-      color: var(--text);
-      font-size: 1.05rem;
-    }
-
-    /* Grade principal: Esquerda = Senha Atual | Direita = QR Code + Histórico */
-    .main-grid {
-      display: grid;
-      grid-template-columns: 1.25fr 0.75fr;
-      gap: 20px;
-      min-height: 0;
-      height: 100%;
-    }
-
-    /* Coluna Esquerda: Senha Atual */
-    .left-col {
-      background: var(--panel);
-      border: 2px solid var(--border);
-      border-radius: 20px;
-      padding: 24px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      min-height: 0;
-      transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
-    }
-
-    .left-col.blink-alert {
-      animation: blinkRedWhite 0.45s steps(1, end) infinite;
-    }
-
-    @keyframes blinkRedWhite {
-      0%, 49% {
-        background: var(--alert-red);
-        border-color: #ffffff;
-      }
-      50%, 100% {
-        background: #ffffff;
-        border-color: var(--alert-red);
-      }
-    }
-
-    .left-col.blink-alert .section-label,
-    .left-col.blink-alert .timer-info {
-      color: #090d16;
-      font-weight: 800;
-    }
-
-    .left-col.blink-alert .ticket-display {
-      color: #090d16;
-    }
-
-    .section-label {
-      font-size: 1rem;
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
-      color: var(--muted);
-      font-weight: 700;
-      align-self: flex-start;
-    }
-
-    .ticket-box {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      flex: 1;
-      width: 100%;
-      text-align: center;
-    }
-
-    .ticket-display {
-      font-size: clamp(5.5rem, 15vw, 11.5rem);
-      font-weight: 900;
-      line-height: 1;
-      letter-spacing: 0.04em;
-      font-variant-numeric: tabular-nums;
-      color: var(--text);
-    }
-
-    .timer-info {
-      margin-top: 14px;
-      font-size: 1rem;
-      color: var(--muted);
-      font-variant-numeric: tabular-nums;
-      min-height: 1.4em;
-    }
-
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      justify-content: center;
-      width: 100%;
-      padding-top: 8px;
-    }
-
-    .left-col.blink-alert .controls button {
-      border-color: #090d16;
-    }
-
-    button {
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 11px 18px;
-      font-size: 0.95rem;
-      font-weight: 700;
-      cursor: pointer;
-      outline: none;
-      transition: transform 0.08s ease, background 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
-    }
-
-    button:hover {
-      background: #223059;
-    }
-
-    button:focus-visible,
-    button.nav-focused {
-      border-color: #facc15;
-      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.45);
-      background: #253666;
-    }
-
-    button:active {
-      transform: scale(0.98);
-    }
-
-    button.primary {
-      background: #0284c7;
-      border-color: #38bdf8;
-      color: #ffffff;
-    }
-
-    button.primary:hover {
-      background: #0369a1;
-    }
-
-    button.primary:focus-visible,
-    button.primary.nav-focused {
-      border-color: #facc15;
-      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.55);
-      background: #0369a1;
-    }
-
-    /* Coluna Direita: QR Code em cima e Histórico embaixo (sem sobreposição) */
-    .right-col {
-      display: grid;
-      grid-template-rows: auto 1fr;
-      gap: 18px;
-      min-height: 0;
-      height: 100%;
-    }
-
-    .qr-card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 16px 20px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .qr-canvas-wrap {
-      background: #ffffff;
-      padding: 10px;
-      border-radius: 14px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    #qrNormalCanvas {
-      width: 164px;
-      height: 164px;
-      display: block;
-    }
-
-    .qr-caption {
-      font-size: 0.9rem;
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    .history-card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 16px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      min-height: 0;
-    }
-
-    .history-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      overflow-y: auto;
-      padding-right: 4px;
-    }
-
-    .history-item {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .history-code {
-      font-weight: 800;
-      font-size: 1.15rem;
-      color: var(--accent);
-    }
-
-    .history-time {
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-
-    .history-empty {
-      color: var(--muted);
-      font-size: 0.95rem;
-      text-align: center;
-      padding: 16px 0;
-    }
-
-    /* Rodapé / Letreiro normalizado */
-    footer {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 10px 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      font-size: 0.9rem;
-      color: var(--muted);
-    }
-
-    .ticker-text {
-      color: var(--text);
-      font-weight: 500;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .remote-hint {
-      white-space: nowrap;
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-
-    /* Visão do Cliente no celular (?pegar=1&fila=normal) */
-    body.client-mode {
-      overflow: auto;
-    }
-
-    body.client-mode .app {
-      height: auto;
-      min-height: 100vh;
-    }
-
-    .client-view {
-      display: none;
-      height: 100%;
-      align-items: center;
-      justify-content: center;
-    }
-
-    body.client-mode .main-grid {
-      display: none;
-    }
-
-    body.client-mode .client-view {
-      display: flex;
-    }
-
-    .client-card {
-      width: 100%;
-      max-width: 460px;
-      background: var(--panel);
-      border: 2px solid var(--border);
-      border-radius: 22px;
-      padding: 28px 22px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      gap: 16px;
-    }
-
-    .client-card.called-now {
-      border-color: var(--ok);
-      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.35);
-    }
-
-    .my-ticket-number {
-      font-size: clamp(4.2rem, 18vw, 6.5rem);
-      font-weight: 900;
-      line-height: 1;
-      color: var(--accent);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .client-status {
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: var(--text);
-    }
-
-    .client-sub {
-      font-size: 0.92rem;
-      color: var(--muted);
-      font-variant-numeric: tabular-nums;
-    }
-
-    @media (max-width: 860px) {
-      html, body {
-        overflow: auto;
-      }
-      .app {
-        height: auto;
-        min-height: 100vh;
-      }
-      .main-grid {
-        grid-template-columns: 1fr;
-        height: auto;
-      }
-      .left-col {
-        min-height: 340px;
-      }
-      .right-col {
-        grid-template-rows: auto auto;
-      }
-    }
-  </style>
+  /* TELA DO CELULAR (Quando abre pelo QR Code) */
+  body.modo-cliente { background: #0f172a; justify-content: center; align-items: center; padding: 20px; text-align: center; }
+  .cliente-box { background: #1e293b; padding: 30px 20px; border-radius: 20px; max-width: 400px; width: 100%; border: 2px solid #38bdf8; }
+  .cliente-senha { font-size: 4.5rem; font-weight: 900; color: #facc15; margin: 20px 0; }
+</style>
 </head>
 <body>
-  <div class="app">
-    <header>
-      <div class="brand">
-        <span class="badge">FILA NORMAL</span>
-        <span id="headerTitle" class="title">Painel de Atendimento</span>
-      </div>
-      <div class="status-group">
-        <span id="firebaseStatus">Firebase: conectando...</span>
-        <span id="clock" class="clock">--:--:--</span>
-      </div>
-    </header>
 
-    <!-- MODO PAINEL -->
-    <main class="main-grid">
-      <!-- LADO ESQUERDO: Senha atual -->
-      <section id="activeTicketPanel" class="left-col" aria-live="polite">
-        <div class="section-label">Senha Atual</div>
+  <!-- INTERFACE DA TV -->
+  <header id="tv-header">
+    <div class="status" id="status-conexao">🔌 Conectando ao Firebase...</div>
+    <div class="controles">
+      <button class="primario" id="btn-chamar" tabindex="1">📢 Chamar Próxima</button>
+      <button id="btn-bancada" tabindex="2">🏪 Bancada: 01</button>
+      <button id="btn-testar-voz" tabindex="3">🔊 Testar Voz</button>
+      <button id="btn-reset" tabindex="4">🔄 Zerar</button>
+    </div>
+  </header>
 
-        <div class="ticket-box">
-          <div id="currentTicket" class="ticket-display">---</div>
-          <div id="ticketCountdown" class="timer-info">Aguardando chamada</div>
-        </div>
-
-        <div class="controls" role="group" aria-label="Controles do painel">
-          <button id="btnCallNext" class="primary nav-item" type="button">Chamar Próxima</button>
-          <button id="btnReset" class="nav-item" type="button">Reiniciar</button>
-          <button id="btnFullscreen" class="nav-item" type="button">Maximizar Tela</button>
-        </div>
-      </section>
-
-      <!-- LADO DIREITO: QR Code e Histórico -->
-      <aside class="right-col">
-        <div class="qr-card">
-          <div class="section-label">Retirar Senha Normal</div>
-          <div class="qr-canvas-wrap">
-            <canvas id="qrNormalCanvas" width="220" height="220" aria-label="QR Code para senha normal"></canvas>
-          </div>
-          <div class="qr-caption">Aponte a câmera do celular para gerar sua senha</div>
-        </div>
-
-        <div class="history-card">
-          <div class="section-label">Histórico Recente</div>
-          <ul id="historyList" class="history-list">
-            <li class="history-empty">Nenhuma senha no histórico ainda.</li>
-          </ul>
-        </div>
-      </aside>
-    </main>
-
-    <!-- MODO CLIENTE DENTRO DO MESMO INDEX.HTML (?pegar=1&fila=normal) -->
-    <section id="clientView" class="client-view" aria-live="polite">
-      <div id="clientCard" class="client-card">
-        <div class="section-label">Sua Senha Individual</div>
-        <div id="myTicketCode" class="my-ticket-number">---</div>
-        <div id="clientCallStatus" class="client-status">Gerando sua senha...</div>
-        <div id="clientCalledNowBox" class="client-sub">Senha chamada no painel agora: ---</div>
-        <button id="btnNewMyTicket" class="primary" type="button">Pegar Nova Senha</button>
+  <main id="tv-main">
+    <!-- LADO ESQUERDO: SENHA ATUAL -->
+    <section class="painel-esquerdo">
+      <div class="espera" id="tela-espera">⏳ Aguardando próxima chamada...</div>
+      <div class="senha-box" id="box-senha">
+        <div class="senha-titulo">Senha Atual</div>
+        <div class="senha-numero" id="txt-senha">N001</div>
+        <div class="senha-bancada" id="txt-bancada">Bancada 01</div>
       </div>
     </section>
 
-    <footer>
-      <div id="tickerText" class="ticker-text">Atendimento por ordem de chegada — Fila Normal ativa.</div>
-      <div class="remote-hint">Setas = Navegar | Fire TV: Retroceder = Chamar | Pause = Reiniciar | Avançar = Tela Cheia</div>
-    </footer>
+    <!-- LADO DIREITO: QR CODE + HISTÓRICO -->
+    <section class="painel-direito">
+      <div class="qr-card">
+        <div id="qrcode"></div>
+        <div class="qr-texto">
+          <h2>📱 Retire sua Senha</h2>
+          <p>Aponte a câmera do celular para gerar sua senha única.</p>
+          <div class="fila-info" id="info-fila">Aguardando na fila: 0</div>
+        </div>
+      </div>
+
+      <div class="historico-card">
+        <h2>📋 Histórico de Chamadas</h2>
+        <ul class="lista-historico" id="lista-historico"></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer id="tv-footer">
+    <div class="letreiro-chamada" id="aviso-chamada">🔔 Senha N001 dirija-se à bancada 01 👉🏪</div>
+    <div class="letreiro-rolante" id="letreiro-padrao">
+      <span>👋 Bem-vindo! 📱 Escaneie o QR Code ao lado para retirar sua senha exclusiva • 🪑 Aguarde ser chamado no painel • ✨ Bom atendimento!</span>
+    </div>
+  </footer>
+
+  <!-- INTERFACE DO CELULAR (QR CODE) -->
+  <div class="cliente-box" id="tela-cliente" style="display:none;">
+    <h2>🎟️ Sua Senha Exclusiva</h2>
+    <p style="color:#94a3b8; margin-top:8px;">Acompanhe a chamada no painel da TV.</p>
+    <div class="cliente-senha" id="cli-numero">...</div>
+    <p id="cli-msg" style="color:#38bdf8; font-weight:bold;">Gerando senha segura...</p>
   </div>
 
-  <!-- Arquivo de som local obrigatório -->
-  <audio id="somMp3" src="som.mp3" preload="auto"></audio>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+  import { getFirestore, doc, onSnapshot, runTransaction, setDoc } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-    import {
-      getFirestore,
-      doc,
-      setDoc,
-      onSnapshot,
-      runTransaction,
-      serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+  const firebaseConfig = {
+    apiKey: "AIzaSyAoZ6HLZPyPF93RCtvjo1iueQa9C0BYTJM",
+    authDomain: "painel-de-chamadas-705ec.firebaseapp.com",
+    projectId: "painel-de-chamadas-705ec",
+    storageBucket: "painel-de-chamadas-705ec.firebasestorage.app",
+    messagingSenderId: "565616637085",
+    appId: "1:565616637085:web:87f12e6f4e2eab0edb9074"
+  };
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyAoZ6HLZPyPF93RCtvjo1iueQa9C0BYTJM",
-      authDomain: "painel-de-chamadas-705ec.firebaseapp.com",
-      projectId: "painel-de-chamadas-705ec",
-      storageBucket: "painel-de-chamadas-705ec.firebasestorage.app",
-      messagingSenderId: "565616637085",
-      appId: "1:565616637085:web:87f12e6f4e2eab0edb9074"
-    };
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const docRef = doc(db, "painel_chamadas", "estado_atual");
 
-    const params = new URLSearchParams(window.location.search);
-    const isClientMode = params.get("pegar") === "1";
+  const params = new URLSearchParams(window.location.search);
+  const isCliente = params.get("modo") === "cliente";
 
-    const qrUrlObj = new URL(window.location.href);
-    qrUrlObj.search = "";
-    qrUrlObj.searchParams.set("pegar", "1");
-    qrUrlObj.searchParams.set("fila", "normal");
-    const TARGET_CLIENT_URL = qrUrlObj.href;
+  let deviceId = localStorage.getItem("device_id");
+  if (!deviceId) {
+    deviceId = "dev_" + Math.random().toString(36).substring(2, 12);
+    localStorage.setItem("device_id", deviceId);
+  }
 
-    const TICKET_DURATION_MS = 10000; // Some aos 10s
-    const BLINK_START_MS = 3000;     // Pisca vermelho/branco a partir dos 3s
-    const MAX_HISTORY = 8;
+  let bancadaAtual = 1;
+  let ultimaChamadaId = null;
+  let timerPiscar = null;
+  let timerSumir = null;
+  let audioVozAtual = null;
 
-    const activeTicketPanel = document.getElementById("activeTicketPanel");
-    const currentTicketEl = document.getElementById("currentTicket");
-    const ticketCountdownEl = document.getElementById("ticketCountdown");
-    const historyListEl = document.getElementById("historyList");
-    const clockEl = document.getElementById("clock");
-    const firebaseStatusEl = document.getElementById("firebaseStatus");
-    const somMp3El = document.getElementById("somMp3");
-    const btnFullscreenEl = document.getElementById("btnFullscreen");
-    const qrCanvasEl = document.getElementById("qrNormalCanvas");
-    const headerTitleEl = document.getElementById("headerTitle");
+  function formatarSenha(num) {
+    return "N" + String(num).padStart(3, "0");
+  }
 
-    const clientCardEl = document.getElementById("clientCard");
-    const myTicketCodeEl = document.getElementById("myTicketCode");
-    const clientCallStatusEl = document.getElementById("clientCallStatus");
-    const clientCalledNowBoxEl = document.getElementById("clientCalledNowBox");
-    const btnNewMyTicketEl = document.getElementById("btnNewMyTicket");
+  // Campainha + Voz do Google via áudio HTML5 (sem depender de TTS nativo da TV)
+  function tocarAlerta(senha, bancada) {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(880, ctx.currentTime);
+      osc.frequency.setValueAtTime(660, ctx.currentTime + 0.2);
+      gain.gain.setValueAtTime(0.3, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.6);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.6);
+    } catch (e) {}
 
-    const navButtons = Array.from(document.querySelectorAll(".nav-item"));
-    let navIndex = 0;
+    const textoFalado = `Senha ${senha}, dirija-se à bancada ${Number(bancada)}`;
+    const urlVozGoogle = `https://translate.google.com/translate_tts?ie=UTF-8&tl=pt-BR&client=tw-ob&q=${encodeURIComponent(textoFalado)}`;
 
-    let lastNumber = 0;
-    let activeTicket = null; // { code: "N001", calledAt: number }
-    let historyItems = []; // { code: "N001", time: "20:05:10" }
-    let myIssuedCode = null;
-    let db = null;
-    let painelDocRef = null;
-    let isRemoteUpdate = false;
-
-    if (isClientMode) {
-      document.body.classList.add("client-mode");
-      headerTitleEl.textContent = "Minha Senha - Cliente";
-    }
-
-    // =========================================================================
-    // GERADOR DE QR CODE REAL (ISO/IEC 18004, byte mode, nível L, sem CDN)
-    // =========================================================================
-    function buildRealQrMatrix(text) {
-      const bytes = new TextEncoder().encode(text);
-
-      const capacitiesL = [
-        0, 17, 32, 53, 78, 106, 134, 154, 192, 230, 271
-      ];
-      let version = 0;
-      for (let v = 1; v <= 10; v++) {
-        if (bytes.length <= capacitiesL[v]) {
-          version = v;
-          break;
-        }
-      }
-      if (!version) {
-        throw new Error("URL longa demais para QR até versão 10");
-      }
-
-      const specs = {
-        1: { total: 26, ec: 7, blocks: [[1, 19]] },
-        2: { total: 44, ec: 10, blocks: [[1, 34]] },
-        3: { total: 70, ec: 15, blocks: [[1, 55]] },
-        4: { total: 100, ec: 20, blocks: [[1, 80]] },
-        5: { total: 134, ec: 26, blocks: [[1, 108]] },
-        6: { total: 172, ec: 18, blocks: [[2, 68]] },
-        7: { total: 196, ec: 20, blocks: [[2, 78]] },
-        8: { total: 242, ec: 24, blocks: [[2, 97]] },
-        9: { total: 292, ec: 30, blocks: [[2, 116]] },
-        10: { total: 346, ec: 18, blocks: [[2, 68], [2, 69]] }
-      };
-
-      const spec = specs[version];
-      const dataCodewordsNeeded = spec.total - spec.ec * spec.blocks.reduce((a, b) => a + b[0], 0);
-
-      const exp = new Uint8Array(512);
-      const log = new Uint8Array(256);
-      let x = 1;
-      for (let i = 0; i < 255; i++) {
-        exp[i] = x;
-        log[x] = i;
-        x <<= 1;
-        if (x & 0x100) x ^= 0x11d;
-      }
-      for (let i = 255; i < 512; i++) exp[i] = exp[i - 255];
-
-      function gfMul(a, b) {
-        if (a === 0 || b === 0) return 0;
-        return exp[(log[a] + log[b]) % 255];
-      }
-
-      function rsEncode(data, ecCount) {
-        let gen = [1];
-        for (let i = 0; i < ecCount; i++) {
-          const factor = [1, exp[i]];
-          const next = new Array(gen.length + 1).fill(0);
-          for (let g = 0; g < gen.length; g++) {
-            for (let f = 0; f < factor.length; f++) {
-              next[g + f] ^= gfMul(gen[g], factor[f]);
-            }
-          }
-          gen = next;
-        }
-        const msg = data.concat(new Array(ecCount).fill(0));
-        for (let i = 0; i < data.length; i++) {
-          const coef = msg[i];
-          if (coef !== 0) {
-            for (let j = 0; j < gen.length; j++) {
-              msg[i + j] ^= gfMul(gen[j], coef);
-            }
-          }
-        }
-        return msg.slice(data.length);
-      }
-
-      const bits = [];
-      function pushBits(val, len) {
-        for (let i = len - 1; i >= 0; i--) {
-          bits.push((val >>> i) & 1);
-        }
-      }
-
-      const countBits = version < 10 ? 8 : 16;
-      pushBits(0b0100, 4);
-      pushBits(bytes.length, countBits);
-      for (const b of bytes) pushBits(b, 8);
-
-      const maxDataBits = dataCodewordsNeeded * 8;
-      const termLen = Math.min(4, maxDataBits - bits.length);
-      pushBits(0, termLen);
-      while (bits.length % 8 !== 0) bits.push(0);
-
-      const dataBytes = [];
-      for (let i = 0; i < bits.length; i += 8) {
-        let byteVal = 0;
-        for (let j = 0; j < 8; j++) byteVal = (byteVal << 1) | bits[i + j];
-        dataBytes.push(byteVal);
-      }
-
-      const padBytes = [0xec, 0x11];
-      let padIdx = 0;
-      while (dataBytes.length < dataCodewordsNeeded) {
-        dataBytes.push(padBytes[padIdx % 2]);
-        padIdx++;
-      }
-
-      const dataBlocks = [];
-      const ecBlocks = [];
-      let offset = 0;
-      for (const [count, len] of spec.blocks) {
-        for (let b = 0; b < count; b++) {
-          const chunk = dataBytes.slice(offset, offset + len);
-          offset += len;
-          dataBlocks.push(chunk);
-          ecBlocks.push(rsEncode(chunk, spec.ec));
-        }
-      }
-
-      const finalStream = [];
-      const maxDataLen = Math.max(...dataBlocks.map((d) => d.length));
-      for (let i = 0; i < maxDataLen; i++) {
-        for (const blk of dataBlocks) {
-          if (i < blk.length) finalStream.push(blk[i]);
-        }
-      }
-      for (let i = 0; i < spec.ec; i++) {
-        for (const blk of ecBlocks) {
-          finalStream.push(blk[i]);
-        }
-      }
-
-      const size = version * 4 + 17;
-      const matrix = Array.from({ length: size }, () => Array(size).fill(null));
-      const reserved = Array.from({ length: size }, () => Array(size).fill(false));
-
-      function setFixed(r, c, dark) {
-        if (r < 0 || r >= size || c < 0 || c >= size) return;
-        matrix[r][c] = dark;
-        reserved[r][c] = true;
-      }
-
-      function placeFinder(topR, leftC) {
-        for (let r = -1; r <= 7; r++) {
-          for (let c = -1; c <= 7; c++) {
-            const rr = topR + r;
-            const cc = leftC + c;
-            if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
-            const isBorder = r === -1 || r === 7 || c === -1 || c === 7;
-            const isOuter = r === 0 || r === 6 || c === 0 || c === 6;
-            const isInner = r >= 2 && r <= 4 && c >= 2 && c <= 4;
-            setFixed(rr, cc, !isBorder && (isOuter || isInner));
-          }
-        }
-      }
-
-      placeFinder(0, 0);
-      placeFinder(0, size - 7);
-      placeFinder(size - 7, 0);
-
-      const alignCenters = {
-        2: [6, 18],
-        3: [6, 22],
-        4: [6, 26],
-        5: [6, 30],
-        6: [6, 34],
-        7: [6, 22, 38],
-        8: [6, 24, 42],
-        9: [6, 26, 46],
-        10: [6, 28, 50]
-      };
-      if (alignCenters[version]) {
-        const centers = alignCenters[version];
-        for (const r of centers) {
-          for (const c of centers) {
-            if (reserved[r][c]) continue;
-            for (let dr = -2; dr <= 2; dr++) {
-              for (let dc = -2; dc <= 2; dc++) {
-                const dark = Math.max(Math.abs(dr), Math.abs(dc)) !== 1;
-                setFixed(r + dr, c + dc, dark);
-              }
-            }
-          }
-        }
-      }
-
-      for (let i = 8; i < size - 8; i++) {
-        if (!reserved[6][i]) setFixed(6, i, i % 2 === 0);
-        if (!reserved[i][6]) setFixed(i, 6, i % 2 === 0);
-      }
-
-      setFixed(size - 8, 8, true);
-
-      for (let i = 0; i < 9; i++) {
-        if (i < size) {
-          reserved[8][i] = true;
-          reserved[i][8] = true;
-        }
-      }
-      for (let i = 0; i < 8; i++) {
-        reserved[8][size - 1 - i] = true;
-        reserved[size - 1 - i][8] = true;
-      }
-
-      const allDataBits = [];
-      for (const byteVal of finalStream) {
-        for (let b = 7; b >= 0; b--) {
-          allDataBits.push((byteVal >>> b) & 1);
-        }
-      }
-
-      let bitPtr = 0;
-      let goingUp = true;
-      for (let col = size - 1; col >= 1; col -= 2) {
-        if (col === 6) col = 5;
-        const rows = goingUp
-          ? Array.from({ length: size }, (_, idx) => size - 1 - idx)
-          : Array.from({ length: size }, (_, idx) => idx);
-
-        for (const row of rows) {
-          for (const c of [col, col - 1]) {
-            if (!reserved[row][c]) {
-              const bit = bitPtr < allDataBits.length ? allDataBits[bitPtr++] : 0;
-              matrix[row][c] = bit === 1;
-            }
-          }
-        }
-        goingUp = !goingUp;
-      }
-
-      for (let r = 0; r < size; r++) {
-        for (let c = 0; c < size; c++) {
-          if (!reserved[r][c] && (r + c) % 2 === 0) {
-            matrix[r][c] = !matrix[r][c];
-          }
-        }
-      }
-
-      const formatBits = 0x77c4;
-      const fBit = (idx) => ((formatBits >>> (14 - idx)) & 1) === 1;
-
-      for (let i = 0; i <= 5; i++) matrix[8][i] = fBit(i);
-      matrix[8][7] = fBit(6);
-      matrix[8][8] = fBit(7);
-      matrix[7][8] = fBit(8);
-      for (let i = 9; i <= 14; i++) matrix[14 - i][8] = fBit(i);
-
-      for (let i = 0; i <= 7; i++) matrix[size - 1 - i][8] = fBit(i);
-      for (let i = 8; i <= 14; i++) matrix[8][size - 15 + i] = fBit(i);
-
-      return matrix;
-    }
-
-    function renderRealQrCode(canvas, urlText) {
-      if (!canvas) return;
-      const ctx = canvas.getContext("2d");
-      const sizePx = canvas.width;
-
+    setTimeout(() => {
       try {
-        const matrix = buildRealQrMatrix(urlText);
-        const modules = matrix.length;
-        const quietZone = 4;
-        const totalCells = modules + quietZone * 2;
-        const cellSize = sizePx / totalCells;
-
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(0, 0, sizePx, sizePx);
-
-        ctx.fillStyle = "#000000";
-        for (let r = 0; r < modules; r++) {
-          for (let c = 0; c < modules; c++) {
-            if (matrix[r][c]) {
-              const x = Math.round((c + quietZone) * cellSize);
-              const y = Math.round((r + quietZone) * cellSize);
-              const w = Math.ceil(cellSize);
-              const h = Math.ceil(cellSize);
-              ctx.fillRect(x, y, w, h);
-            }
+        if (audioVozAtual) {
+          audioVozAtual.pause();
+          audioVozAtual.currentTime = 0;
+        }
+        audioVozAtual = new Audio(urlVozGoogle);
+        audioVozAtual.play().catch(() => {
+          if ("speechSynthesis" in window) {
+            window.speechSynthesis.cancel();
+            const fala = new SpeechSynthesisUtterance(textoFalado);
+            fala.lang = "pt-BR";
+            window.speechSynthesis.speak(fala);
           }
-        }
-      } catch (err) {
-        console.error("Erro ao gerar QR Code:", err);
-      }
-    }
-
-    function updateNavFocus(newIndex) {
-      if (!navButtons.length || isClientMode) return;
-      navIndex = ((newIndex % navButtons.length) + navButtons.length) % navButtons.length;
-      navButtons.forEach((btn, idx) => {
-        btn.classList.toggle("nav-focused", idx === navIndex);
-      });
-      navButtons[navIndex].focus({ preventScroll: true });
-    }
-
-    navButtons.forEach((btn, idx) => {
-      btn.addEventListener("focus", () => {
-        navIndex = idx;
-        navButtons.forEach((b, i) => b.classList.toggle("nav-focused", i === navIndex));
-      });
-      btn.addEventListener("mouseenter", () => {
-        navIndex = idx;
-        navButtons.forEach((b, i) => b.classList.toggle("nav-focused", i === navIndex));
-      });
-    });
-
-    function formatTime(date = new Date()) {
-      return date.toLocaleTimeString("pt-BR", {
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit"
-      });
-    }
-
-    function formatTicket(num) {
-      return "N" + String(num).padStart(3, "0");
-    }
-
-    function updateClock() {
-      clockEl.textContent = formatTime(new Date());
-    }
-
-    // Reprodução exclusiva de som.mp3 (com fallback Web Audio caso falhe o arquivo)
-    function playSomMp3() {
-      if (somMp3El) {
-        somMp3El.currentTime = 0;
-        const p = somMp3El.play();
-        if (p && typeof p.catch === "function") {
-          p.catch(() => playWebAudioFallback());
-        }
-      } else {
-        playWebAudioFallback();
-      }
-    }
-
-    function playWebAudioFallback() {
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(880, ctx.currentTime);
-        gain.gain.setValueAtTime(0.15, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.36);
-      } catch (_) {
-        // Ignora bloqueio de áudio antes de interação
-      }
-    }
-
-    function renderHistory() {
-      if (!historyItems.length) {
-        historyListEl.innerHTML = '<li class="history-empty">Nenhuma senha no histórico ainda.</li>';
-        return;
-      }
-
-      historyListEl.innerHTML = historyItems
-        .slice(0, MAX_HISTORY)
-        .map(
-          (item) => `
-            <li class="history-item">
-              <span class="history-code">${item.code}</span>
-              <span class="history-time">${item.time}</span>
-            </li>
-          `
-        )
-        .join("");
-    }
-
-    function pushToHistory(code, timeStr = formatTime()) {
-      if (!code || code === "---") return;
-      historyItems = [{ code, time: timeStr }, ...historyItems].slice(0, MAX_HISTORY);
-      renderHistory();
-    }
-
-    function syncStateToFirebase() {
-      if (!painelDocRef || isRemoteUpdate) return;
-      setDoc(
-        painelDocRef,
-        {
-          fila: "NORMAL",
-          lastNumber,
-          activeTicket,
-          historyItems,
-          updatedAt: serverTimestamp()
-        },
-        { merge: true }
-      ).catch((err) => {
-        console.error("Erro ao sincronizar com Firebase:", err);
-      });
-    }
-
-    function updateClientStatusUI() {
-      if (!isClientMode) return;
-      const calledCode = activeTicket ? activeTicket.code : "---";
-      clientCalledNowBoxEl.textContent = `Senha chamada no painel agora: ${calledCode}`;
-
-      if (!myIssuedCode) {
-        myTicketCodeEl.textContent = "---";
-        clientCallStatusEl.textContent = "Aguardando geração da senha";
-        clientCardEl.classList.remove("called-now");
-        return;
-      }
-
-      myTicketCodeEl.textContent = myIssuedCode;
-      if (activeTicket && activeTicket.code === myIssuedCode) {
-        clientCallStatusEl.textContent = "É A SUA VEZ! Dirija-se ao atendimento.";
-        clientCardEl.classList.add("called-now");
-      } else {
-        clientCallStatusEl.textContent = "Aguardando sua vez na fila...";
-        clientCardEl.classList.remove("called-now");
-      }
-    }
-
-    async function issueUniqueTicketForClient() {
-      if (!isClientMode) return;
-      clientCallStatusEl.textContent = "Gerando senha única...";
-
-      try {
-        if (db && painelDocRef) {
-          const generatedCode = await runTransaction(db, async (tx) => {
-            const snap = await tx.get(painelDocRef);
-            const currentLast = snap.exists() && typeof snap.data().lastIssuedNumber === "number"
-              ? snap.data().lastIssuedNumber
-              : (snap.exists() && typeof snap.data().lastNumber === "number" ? snap.data().lastNumber : lastNumber);
-
-            const nextNum = currentLast + 1;
-            const code = formatTicket(nextNum);
-
-            tx.set(
-              painelDocRef,
-              {
-                fila: "NORMAL",
-                lastIssuedNumber: nextNum,
-                updatedAt: serverTimestamp()
-              },
-              { merge: true }
-            );
-
-            const ticketDocRef = doc(db, "painel_fila", "normal", "senhas_emitidas", code);
-            tx.set(ticketDocRef, {
-              code,
-              status: "aguardando",
-              createdAt: serverTimestamp()
-            });
-
-            return code;
-          });
-
-          myIssuedCode = generatedCode;
-        } else {
-          lastNumber += 1;
-          myIssuedCode = formatTicket(lastNumber);
-        }
-
-        updateClientStatusUI();
-      } catch (err) {
-        console.error("Erro ao emitir senha única:", err);
-        clientCallStatusEl.textContent = "Erro ao gerar senha. Tente novamente.";
-      }
-    }
-
-    function callNextTicket(fromRemote = false) {
-      if (activeTicket && activeTicket.code) {
-        pushToHistory(activeTicket.code, formatTime(new Date(activeTicket.calledAt)));
-      }
-
-      lastNumber += 1;
-      const code = formatTicket(lastNumber);
-      activeTicket = {
-        code,
-        calledAt: Date.now()
-      };
-
-      currentTicketEl.textContent = code;
-      updateClientStatusUI();
-
-      if (!fromRemote) {
-        playSomMp3();
-        syncStateToFirebase();
-      }
-    }
-
-    function resetPanel(fromRemote = false) {
-      if (activeTicket && activeTicket.code) {
-        pushToHistory(activeTicket.code, formatTime(new Date(activeTicket.calledAt)));
-      }
-      lastNumber = 0;
-      activeTicket = null;
-      historyItems = [];
-      currentTicketEl.textContent = "---";
-      ticketCountdownEl.textContent = "Aguardando chamada";
-      activeTicketPanel.classList.remove("blink-alert");
-      renderHistory();
-      updateClientStatusUI();
-
-      if (!fromRemote) {
-        syncStateToFirebase();
-      }
-    }
-
-    function isFullscreenActive() {
-      return Boolean(
-        document.fullscreenElement ||
-        document.webkitFullscreenElement ||
-        document.msFullscreenElement
-      );
-    }
-
-    function updateFullscreenLabel() {
-      if (!btnFullscreenEl) return;
-      btnFullscreenEl.textContent = isFullscreenActive() ? "Sair da Tela Cheia" : "Maximizar Tela";
-    }
-
-    function toggleFullscreen() {
-      const el = document.documentElement;
-      if (!isFullscreenActive()) {
-        const req =
-          el.requestFullscreen ||
-          el.webkitRequestFullscreen ||
-          el.msRequestFullscreen;
-        if (req) {
-          Promise.resolve(req.call(el)).catch(() => {});
-        }
-      } else {
-        const exit =
-          document.exitFullscreen ||
-          document.webkitExitFullscreen ||
-          document.msExitFullscreen;
-        if (exit) {
-          Promise.resolve(exit.call(document)).catch(() => {});
-        }
-      }
-    }
-
-    // Loop de controle: aos 3s pisca vermelho/branco; aos 10s some para o histórico
-    function tickTicketLifecycle() {
-      if (!activeTicket) {
-        currentTicketEl.textContent = "---";
-        ticketCountdownEl.textContent = "Aguardando chamada";
-        activeTicketPanel.classList.remove("blink-alert");
-        return;
-      }
-
-      const elapsed = Date.now() - activeTicket.calledAt;
-      const remainingMs = TICKET_DURATION_MS - elapsed;
-
-      if (remainingMs <= 0) {
-        const finishedCode = activeTicket.code;
-        activeTicket = null;
-        currentTicketEl.textContent = "---";
-        ticketCountdownEl.textContent = "Enviada ao histórico";
-        activeTicketPanel.classList.remove("blink-alert");
-        pushToHistory(finishedCode, formatTime());
-        updateClientStatusUI();
-        syncStateToFirebase();
-        return;
-      }
-
-      currentTicketEl.textContent = activeTicket.code;
-
-      if (elapsed >= BLINK_START_MS) {
-        activeTicketPanel.classList.add("blink-alert");
-      } else {
-        activeTicketPanel.classList.remove("blink-alert");
-      }
-
-      const secsLeft = Math.ceil(remainingMs / 1000);
-      ticketCountdownEl.textContent = `Some em ${secsLeft}s`;
-    }
-
-    // Navegação por setas + comandos do controle Fire TV Stick
-    window.addEventListener("keydown", (e) => {
-      if (isClientMode) return;
-
-      const key = e.key || "";
-      const code = e.code || "";
-      const keyCode = e.keyCode || 0;
-
-      // Setas para navegar entre os controles
-      if (key === "ArrowRight" || key === "ArrowDown" || keyCode === 39 || keyCode === 40) {
-        e.preventDefault();
-        updateNavFocus(navIndex + 1);
-        return;
-      }
-
-      if (key === "ArrowLeft" || key === "ArrowUp" || keyCode === 37 || keyCode === 38) {
-        e.preventDefault();
-        updateNavFocus(navIndex - 1);
-        return;
-      }
-
-      // Retroceder: Chamar
-      if (
-        key === "MediaTrackPrevious" ||
-        key === "MediaRewind" ||
-        code === "MediaTrackPrevious" ||
-        code === "MediaRewind" ||
-        keyCode === 177 ||
-        keyCode === 227
-      ) {
-        e.preventDefault();
-        callNextTicket(false);
-        return;
-      }
-
-      // Pause: Reiniciar
-      if (
-        key === "MediaPlayPause" ||
-        key === "MediaPause" ||
-        key === " " ||
-        code === "MediaPlayPause" ||
-        code === "MediaPause" ||
-        keyCode === 179 ||
-        keyCode === 19
-      ) {
-        e.preventDefault();
-        resetPanel(false);
-        return;
-      }
-
-      // Avançar: Maximizar a tela
-      if (
-        key === "MediaTrackNext" ||
-        key === "MediaFastForward" ||
-        code === "MediaTrackNext" ||
-        code === "MediaFastForward" ||
-        keyCode === 176 ||
-        keyCode === 228
-      ) {
-        e.preventDefault();
-        toggleFullscreen();
-      }
-    });
-
-    document.getElementById("btnCallNext").addEventListener("click", () => callNextTicket(false));
-    document.getElementById("btnReset").addEventListener("click", () => resetPanel(false));
-    btnFullscreenEl.addEventListener("click", toggleFullscreen);
-    btnNewMyTicketEl.addEventListener("click", issueUniqueTicketForClient);
-
-    document.addEventListener("fullscreenchange", updateFullscreenLabel);
-    document.addEventListener("webkitfullscreenchange", updateFullscreenLabel);
-    document.addEventListener("msfullscreenchange", updateFullscreenLabel);
-
-    async function initFirebase() {
-      try {
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        await signInAnonymously(auth);
-
-        db = getFirestore(app);
-        painelDocRef = doc(db, "painel_fila", "normal");
-        firebaseStatusEl.textContent = "Firebase: conectado";
-
-        if (isClientMode && !myIssuedCode) {
-          await issueUniqueTicketForClient();
-        }
-
-        onSnapshot(painelDocRef, (snap) => {
-          if (!snap.exists()) return;
-          const data = snap.data();
-          isRemoteUpdate = true;
-
-          if (typeof data.lastNumber === "number") {
-            lastNumber = data.lastNumber;
-          }
-          if (Array.isArray(data.historyItems)) {
-            historyItems = data.historyItems.slice(0, MAX_HISTORY);
-            renderHistory();
-          }
-
-          const prevCode = activeTicket ? activeTicket.code : null;
-          if (data.activeTicket && data.activeTicket.code && data.activeTicket.calledAt) {
-            const incoming = {
-              code: data.activeTicket.code,
-              calledAt: Number(data.activeTicket.calledAt)
-            };
-            const elapsed = Date.now() - incoming.calledAt;
-            if (elapsed < TICKET_DURATION_MS) {
-              activeTicket = incoming;
-              currentTicketEl.textContent = incoming.code;
-              if (!isClientMode && incoming.code !== prevCode) {
-                playSomMp3();
-              }
-            } else {
-              activeTicket = null;
-            }
-          } else {
-            activeTicket = null;
-            currentTicketEl.textContent = "---";
-          }
-
-          updateClientStatusUI();
-          isRemoteUpdate = false;
         });
+      } catch (e) {}
+    }, 650);
+  }
+
+  // Exibir senha por 10s e piscar vermelho/branco por 3s
+  function mostrarChamadaNaTV(senha, bancada) {
+    const espera = document.getElementById("tela-espera");
+    const box = document.getElementById("box-senha");
+    const letreiroPadrao = document.getElementById("letreiro-padrao");
+    const avisoChamada = document.getElementById("aviso-chamada");
+
+    document.getElementById("txt-senha").textContent = senha;
+    document.getElementById("txt-bancada").textContent = `Bancada ${bancada}`;
+    avisoChamada.textContent = `🔔 Senha ${senha} dirija-se à bancada ${bancada} 👉🏪`;
+
+    espera.style.display = "none";
+    box.classList.add("ativa", "piscando");
+    letreiroPadrao.style.display = "none";
+    avisoChamada.style.display = "block";
+
+    tocarAlerta(senha, bancada);
+
+    clearTimeout(timerPiscar);
+    clearTimeout(timerSumir);
+
+    timerPiscar = setTimeout(() => {
+      box.classList.remove("piscando");
+      box.style.background = "#dc2626";
+      box.style.color = "#ffffff";
+    }, 3000);
+
+    timerSumir = setTimeout(() => {
+      box.classList.remove("ativa", "piscando");
+      espera.style.display = "block";
+      avisoChamada.style.display = "none";
+      letreiroPadrao.style.display = "block";
+    }, 10000);
+  }
+
+  // MODO CELULAR (QR CODE)
+  if (isCliente) {
+    document.body.classList.add("modo-cliente");
+    document.getElementById("tv-header").style.display = "none";
+    document.getElementById("tv-main").style.display = "none";
+    document.getElementById("tv-footer").style.display = "none";
+    document.getElementById("tela-cliente").style.display = "block";
+
+    async function gerarSenhaUnica() {
+      try {
+        const minhaSenha = await runTransaction(db, async (transaction) => {
+          const snap = await transaction.get(docRef);
+          let data = snap.exists() ? snap.data() : { ultimoEmitido: 0, ultimoChamado: 0, historico: [], dispositivos: {} };
+          if (!data.dispositivos) data.dispositivos = {};
+
+          if (data.dispositivos[deviceId] && data.dispositivos[deviceId] > data.ultimoChamado) {
+            return data.dispositivos[deviceId];
+          }
+
+          const novoNumero = (data.ultimoEmitido || 0) + 1;
+          data.ultimoEmitido = novoNumero;
+          data.dispositivos[deviceId] = novoNumero;
+
+          transaction.set(docRef, data);
+          return novoNumero;
+        });
+
+        document.getElementById("cli-numero").textContent = formatarSenha(minhaSenha);
+        document.getElementById("cli-msg").textContent = "✅ Senha garantida! Ninguém mais recebeu este número.";
       } catch (err) {
-        console.error("Falha ao iniciar Firebase:", err);
-        firebaseStatusEl.textContent = "Firebase: erro de conexão";
-        if (isClientMode && !myIssuedCode) {
-          await issueUniqueTicketForClient();
-        }
+        document.getElementById("cli-numero").textContent = "Erro";
+        document.getElementById("cli-msg").textContent = "Verifique se o Firestore está ativado no Firebase.";
       }
     }
+    gerarSenhaUnica();
 
-    // Inicialização
-    renderRealQrCode(qrCanvasEl, TARGET_CLIENT_URL);
-    renderHistory();
-    updateClock();
-    updateFullscreenLabel();
-    tickTicketLifecycle();
-    updateNavFocus(0);
-    setInterval(updateClock, 1000);
-    setInterval(tickTicketLifecycle, 100);
-    initFirebase();
-  </script>
+  } else {
+    // MODO TV / PAINEL
+    const urlCliente = window.location.href.split("?")[0] + "?modo=cliente";
+    new QRCode(document.getElementById("qrcode"), {
+      text: urlCliente,
+      width: 110,
+      height: 110
+    });
+
+    const btnChamar = document.getElementById("btn-chamar");
+    btnChamar.focus();
+
+    onSnapshot(docRef, (snap) => {
+      document.getElementById("status-conexao").textContent = "🟢 Firebase Conectado";
+      if (!snap.exists()) {
+        setDoc(docRef, { ultimoEmitido: 0, ultimoChamado: 0, historico: [], dispositivos: {}, chamadaId: 0 });
+        return;
+      }
+
+      const data = snap.data();
+      const naFila = Math.max(0, (data.ultimoEmitido || 0) - (data.ultimoChamado || 0));
+      document.getElementById("info-fila").textContent = `Aguardando na fila: ${naFila}`;
+
+      const ul = document.getElementById("lista-historico");
+      ul.innerHTML = "";
+      (data.historico || []).slice(0, 6).forEach(item => {
+        const li = document.createElement("li");
+        li.className = "item-hist";
+        li.innerHTML = `<span>${item.senha}</span><span>Bancada ${item.bancada} • ${item.hora}</span>`;
+        ul.appendChild(li);
+      });
+
+      if (data.chamadaId && data.chamadaId !== ultimaChamadaId) {
+        ultimaChamadaId = data.chamadaId;
+        if (data.atual) {
+          mostrarChamadaNaTV(data.atual.senha, data.atual.bancada);
+        }
+      }
+    }, () => {
+      document.getElementById("status-conexao").textContent = "🔴 Erro Firebase (Ative o Firestore)";
+    });
+
+    btnChamar.addEventListener("click", async () => {
+      const bStr = String(bancadaAtual).padStart(2, "0");
+      await runTransaction(db, async (transaction) => {
+        const snap = await transaction.get(docRef);
+        let data = snap.exists() ? snap.data() : { ultimoEmitido: 0, ultimoChamado: 0, historico: [], dispositivos: {} };
+
+        const proximo = (data.ultimoChamado || 0) + 1;
+        const emitido = Math.max(data.ultimoEmitido || 0, proximo);
+        const senhaStr = formatarSenha(proximo);
+        const hora = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+
+        const novoHistorico = [{ senha: senhaStr, bancada: bStr, hora }, ...(data.historico || [])].slice(0, 10);
+
+        transaction.set(docRef, {
+          ...data,
+          ultimoEmitido: emitido,
+          ultimoChamado: proximo,
+          atual: { senha: senhaStr, bancada: bStr },
+          historico: novoHistorico,
+          chamadaId: Date.now()
+        });
+      });
+    });
+
+    document.getElementById("btn-bancada").addEventListener("click", (e) => {
+      bancadaAtual = bancadaAtual >= 5 ? 1 : bancadaAtual + 1;
+      e.target.textContent = `🏪 Bancada: ${String(bancadaAtual).padStart(2, "0")}`;
+    });
+
+    document.getElementById("btn-testar-voz").addEventListener("click", () => {
+      tocarAlerta("N001", String(bancadaAtual).padStart(2, "0"));
+    });
+
+    document.getElementById("btn-reset").addEventListener("click", async () => {
+      await setDoc(docRef, { ultimoEmitido: 0, ultimoChamado: 0, historico: [], dispositivos: {}, chamadaId: 0 });
+    });
+
+    document.addEventListener("keydown", (e) => {
+      const botoes = Array.from(document.querySelectorAll("button"));
+      const idx = botoes.indexOf(document.activeElement);
+      if (e.key === "ArrowRight") {
+        botoes[(idx + 1) % botoes.length].focus();
+      } else if (e.key === "ArrowLeft") {
+        botoes[(idx - 1 + botoes.length) % botoes.length].focus();
+      }
+    });
+  }
+</script>
 </body>
 </html>
