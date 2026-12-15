@@ -254,7 +254,7 @@
 
     .qr-canvas-wrap {
       background: #ffffff;
-      padding: 10px;
+      padding: 12px;
       border-radius: 14px;
       display: inline-flex;
       align-items: center;
@@ -262,8 +262,8 @@
     }
 
     #qrNormalCanvas {
-      width: 156px;
-      height: 156px;
+      width: 168px;
+      height: 168px;
       display: block;
     }
 
@@ -350,6 +350,70 @@
       color: var(--muted);
     }
 
+    /* Visão do Cliente no celular (?pegar=1&fila=normal) */
+    body.client-mode {
+      overflow: auto;
+    }
+
+    body.client-mode .app {
+      height: auto;
+      min-height: 100vh;
+    }
+
+    .client-view {
+      display: none;
+      height: 100%;
+      align-items: center;
+      justify-content: center;
+    }
+
+    body.client-mode .main-grid {
+      display: none;
+    }
+
+    body.client-mode .client-view {
+      display: flex;
+    }
+
+    .client-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--panel);
+      border: 2px solid var(--border);
+      border-radius: 22px;
+      padding: 28px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 16px;
+    }
+
+    .client-card.called-now {
+      border-color: var(--ok);
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.35);
+    }
+
+    .my-ticket-number {
+      font-size: clamp(4.2rem, 18vw, 6.5rem);
+      font-weight: 900;
+      line-height: 1;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .client-status {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .client-sub {
+      font-size: 0.92rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
     @media (max-width: 860px) {
       html, body {
         overflow: auto;
@@ -376,7 +440,7 @@
     <header>
       <div class="brand">
         <span class="badge">FILA NORMAL</span>
-        <span class="title">Painel de Atendimento</span>
+        <span id="headerTitle" class="title">Painel de Atendimento</span>
       </div>
       <div class="status-group">
         <span id="firebaseStatus">Firebase: aguardando config</span>
@@ -384,6 +448,7 @@
       </div>
     </header>
 
+    <!-- MODO PAINEL -->
     <main class="main-grid">
       <!-- LADO ESQUERDO: Senha atual -->
       <section id="activeTicketPanel" class="left-col" aria-live="polite">
@@ -420,6 +485,17 @@
       </aside>
     </main>
 
+    <!-- MODO CLIENTE DENTRO DO MESMO INDEX.HTML (?pegar=1&fila=normal) -->
+    <section id="clientView" class="client-view" aria-live="polite">
+      <div id="clientCard" class="client-card">
+        <div class="section-label">Sua Senha Individual</div>
+        <div id="myTicketCode" class="my-ticket-number">---</div>
+        <div id="clientCallStatus" class="client-status">Gerando sua senha...</div>
+        <div id="clientCalledNowBox" class="client-sub">Senha chamada no painel agora: ---</div>
+        <button id="btnNewMyTicket" class="primary" type="button">Pegar Nova Senha</button>
+      </div>
+    </section>
+
     <footer>
       <div id="tickerText" class="ticker-text">Atendimento por ordem de chegada — Fila Normal ativa.</div>
       <div class="remote-hint">Setas = Navegar | Fire TV: Retroceder = Chamar | Pause = Reiniciar | Avançar = Tela Cheia</div>
@@ -429,6 +505,9 @@
   <!-- Arquivo de som local obrigatório -->
   <audio id="somMp3" src="som.mp3" preload="auto"></audio>
 
+  <!-- Biblioteca real de QR Code (gera matriz ISO válida com correção de erro) -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
@@ -437,6 +516,7 @@
       doc,
       setDoc,
       onSnapshot,
+      runTransaction,
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
@@ -450,7 +530,14 @@
       appId: "SEU_APP_ID"
     };
 
-    const TARGET_MOBILE_URL = new URL("normal.html", window.location.href).href;
+    const params = new URLSearchParams(window.location.search);
+    const isClientMode = params.get("pegar") === "1";
+
+    const qrUrlObj = new URL(window.location.href);
+    qrUrlObj.search = "";
+    qrUrlObj.searchParams.set("pegar", "1");
+    qrUrlObj.searchParams.set("fila", "normal");
+    const TARGET_CLIENT_URL = qrUrlObj.href;
 
     const TICKET_DURATION_MS = 10000; // Some aos 10s
     const BLINK_START_MS = 3000;     // Pisca vermelho/branco a partir dos 3s
@@ -464,6 +551,14 @@
     const firebaseStatusEl = document.getElementById("firebaseStatus");
     const somMp3El = document.getElementById("somMp3");
     const btnFullscreenEl = document.getElementById("btnFullscreen");
+    const qrCanvasEl = document.getElementById("qrNormalCanvas");
+    const headerTitleEl = document.getElementById("headerTitle");
+
+    const clientCardEl = document.getElementById("clientCard");
+    const myTicketCodeEl = document.getElementById("myTicketCode");
+    const clientCallStatusEl = document.getElementById("clientCallStatus");
+    const clientCalledNowBoxEl = document.getElementById("clientCalledNowBox");
+    const btnNewMyTicketEl = document.getElementById("btnNewMyTicket");
 
     const navButtons = Array.from(document.querySelectorAll(".nav-item"));
     let navIndex = 0;
@@ -471,12 +566,50 @@
     let lastNumber = 0;
     let activeTicket = null; // { code: "N001", calledAt: number }
     let historyItems = []; // { code: "N001", time: "20:05:10" }
+    let myIssuedCode = null;
     let db = null;
     let painelDocRef = null;
     let isRemoteUpdate = false;
 
+    if (isClientMode) {
+      document.body.classList.add("client-mode");
+      headerTitleEl.textContent = "Minha Senha - Cliente";
+    }
+
+    function renderRealQrCode(canvas, urlText) {
+      if (!canvas) return;
+      if (window.QRCode && typeof window.QRCode.toCanvas === "function") {
+        window.QRCode.toCanvas(
+          canvas,
+          urlText,
+          {
+            width: canvas.width,
+            margin: 2,
+            errorCorrectionLevel: "M",
+            color: {
+              dark: "#000000",
+              light: "#ffffff"
+            }
+          },
+          (err) => {
+            if (err) {
+              console.error("Erro ao renderizar QR Code:", err);
+            }
+          }
+        );
+      } else {
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "bold 14px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("QR indisponível offline", canvas.width / 2, canvas.height / 2);
+      }
+    }
+
     function updateNavFocus(newIndex) {
-      if (!navButtons.length) return;
+      if (!navButtons.length || isClientMode) return;
       navIndex = ((newIndex % navButtons.length) + navButtons.length) % navButtons.length;
       navButtons.forEach((btn, idx) => {
         btn.classList.toggle("nav-focused", idx === navIndex);
@@ -586,6 +719,76 @@
       });
     }
 
+    function updateClientStatusUI() {
+      if (!isClientMode) return;
+      const calledCode = activeTicket ? activeTicket.code : "---";
+      clientCalledNowBoxEl.textContent = `Senha chamada no painel agora: ${calledCode}`;
+
+      if (!myIssuedCode) {
+        myTicketCodeEl.textContent = "---";
+        clientCallStatusEl.textContent = "Aguardando geração da senha";
+        clientCardEl.classList.remove("called-now");
+        return;
+      }
+
+      myTicketCodeEl.textContent = myIssuedCode;
+      if (activeTicket && activeTicket.code === myIssuedCode) {
+        clientCallStatusEl.textContent = "É A SUA VEZ! Dirija-se ao atendimento.";
+        clientCardEl.classList.add("called-now");
+      } else {
+        clientCallStatusEl.textContent = "Aguardando sua vez na fila...";
+        clientCardEl.classList.remove("called-now");
+      }
+    }
+
+    async function issueUniqueTicketForClient() {
+      if (!isClientMode) return;
+      clientCallStatusEl.textContent = "Gerando senha única...";
+
+      try {
+        if (db && painelDocRef) {
+          const generatedCode = await runTransaction(db, async (tx) => {
+            const snap = await tx.get(painelDocRef);
+            const currentLast = snap.exists() && typeof snap.data().lastIssuedNumber === "number"
+              ? snap.data().lastIssuedNumber
+              : (snap.exists() && typeof snap.data().lastNumber === "number" ? snap.data().lastNumber : lastNumber);
+
+            const nextNum = currentLast + 1;
+            const code = formatTicket(nextNum);
+
+            tx.set(
+              painelDocRef,
+              {
+                fila: "NORMAL",
+                lastIssuedNumber: nextNum,
+                updatedAt: serverTimestamp()
+              },
+              { merge: true }
+            );
+
+            const ticketDocRef = doc(db, "painel_fila", "normal", "senhas_emitidas", code);
+            tx.set(ticketDocRef, {
+              code,
+              status: "aguardando",
+              createdAt: serverTimestamp()
+            });
+
+            return code;
+          });
+
+          myIssuedCode = generatedCode;
+        } else {
+          lastNumber += 1;
+          myIssuedCode = formatTicket(lastNumber);
+        }
+
+        updateClientStatusUI();
+      } catch (err) {
+        console.error("Erro ao emitir senha única:", err);
+        clientCallStatusEl.textContent = "Erro ao gerar senha. Tente novamente.";
+      }
+    }
+
     function callNextTicket(fromRemote = false) {
       if (activeTicket && activeTicket.code) {
         pushToHistory(activeTicket.code, formatTime(new Date(activeTicket.calledAt)));
@@ -599,6 +802,8 @@
       };
 
       currentTicketEl.textContent = code;
+      updateClientStatusUI();
+
       if (!fromRemote) {
         playSomMp3();
         syncStateToFirebase();
@@ -616,6 +821,7 @@
       ticketCountdownEl.textContent = "Aguardando chamada";
       activeTicketPanel.classList.remove("blink-alert");
       renderHistory();
+      updateClientStatusUI();
 
       if (!fromRemote) {
         syncStateToFirebase();
@@ -675,6 +881,7 @@
         ticketCountdownEl.textContent = "Enviada ao histórico";
         activeTicketPanel.classList.remove("blink-alert");
         pushToHistory(finishedCode, formatTime());
+        updateClientStatusUI();
         syncStateToFirebase();
         return;
       }
@@ -691,81 +898,10 @@
       ticketCountdownEl.textContent = `Some em ${secsLeft}s`;
     }
 
-    // Desenho em <canvas> para normal.html (link oculto na interface)
-    function drawQrCodeCanvas(canvas, text) {
-      if (!canvas) return;
-      const ctx = canvas.getContext("2d");
-      const size = canvas.width;
-      const modules = 25;
-      const margin = 2;
-      const total = modules + margin * 2;
-      const cell = size / total;
-
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, size, size);
-
-      const grid = Array.from({ length: modules }, () => Array(modules).fill(false));
-
-      let hash = 2166136261;
-      for (let i = 0; i < text.length; i++) {
-        hash ^= text.charCodeAt(i);
-        hash = Math.imul(hash, 16777619);
-      }
-
-      for (let r = 0; r < modules; r++) {
-        for (let c = 0; c < modules; c++) {
-          const mixed = Math.imul(hash ^ (r * 73856093) ^ (c * 19349663), 2654435761);
-          grid[r][c] = ((mixed >>> 13) & 1) === 1;
-        }
-      }
-
-      function drawFinder(startR, startC) {
-        for (let r = -1; r <= 7; r++) {
-          for (let c = -1; c <= 7; c++) {
-            const rr = startR + r;
-            const cc = startC + c;
-            if (rr < 0 || rr >= modules || cc < 0 || cc >= modules) continue;
-
-            const onBorder = r === -1 || r === 7 || c === -1 || c === 7;
-            const outer = r === 0 || r === 6 || c === 0 || c === 6;
-            const inner = r >= 2 && r <= 4 && c >= 2 && c <= 4;
-
-            if (onBorder) {
-              grid[rr][cc] = false;
-            } else if (outer || inner) {
-              grid[rr][cc] = true;
-            } else {
-              grid[rr][cc] = false;
-            }
-          }
-        }
-      }
-
-      drawFinder(0, 0);
-      drawFinder(0, modules - 7);
-      drawFinder(modules - 7, 0);
-
-      for (let i = 8; i < modules - 8; i++) {
-        grid[6][i] = i % 2 === 0;
-        grid[i][6] = i % 2 === 0;
-      }
-
-      ctx.fillStyle = "#000000";
-      for (let r = 0; r < modules; r++) {
-        for (let c = 0; c < modules; c++) {
-          if (grid[r][c]) {
-            const x = Math.round((c + margin) * cell);
-            const y = Math.round((r + margin) * cell);
-            const w = Math.ceil(cell);
-            const h = Math.ceil(cell);
-            ctx.fillRect(x, y, w, h);
-          }
-        }
-      }
-    }
-
     // Navegação por setas + comandos do controle Fire TV Stick
     window.addEventListener("keydown", (e) => {
+      if (isClientMode) return;
+
       const key = e.key || "";
       const code = e.code || "";
       const keyCode = e.keyCode || 0;
@@ -829,6 +965,7 @@
     document.getElementById("btnCallNext").addEventListener("click", () => callNextTicket(false));
     document.getElementById("btnReset").addEventListener("click", () => resetPanel(false));
     btnFullscreenEl.addEventListener("click", toggleFullscreen);
+    btnNewMyTicketEl.addEventListener("click", issueUniqueTicketForClient);
 
     document.addEventListener("fullscreenchange", updateFullscreenLabel);
     document.addEventListener("webkitfullscreenchange", updateFullscreenLabel);
@@ -837,6 +974,9 @@
     async function initFirebase() {
       if (!firebaseConfig.apiKey || firebaseConfig.apiKey === "SUA_API_KEY") {
         firebaseStatusEl.textContent = "Firebase: modo local";
+        if (isClientMode) {
+          await issueUniqueTicketForClient();
+        }
         return;
       }
 
@@ -848,6 +988,10 @@
         db = getFirestore(app);
         painelDocRef = doc(db, "painel_fila", "normal");
         firebaseStatusEl.textContent = "Firebase: conectado";
+
+        if (isClientMode && !myIssuedCode) {
+          await issueUniqueTicketForClient();
+        }
 
         onSnapshot(painelDocRef, (snap) => {
           if (!snap.exists()) return;
@@ -872,7 +1016,7 @@
             if (elapsed < TICKET_DURATION_MS) {
               activeTicket = incoming;
               currentTicketEl.textContent = incoming.code;
-              if (incoming.code !== prevCode) {
+              if (!isClientMode && incoming.code !== prevCode) {
                 playSomMp3();
               }
             } else {
@@ -883,16 +1027,20 @@
             currentTicketEl.textContent = "---";
           }
 
+          updateClientStatusUI();
           isRemoteUpdate = false;
         });
       } catch (err) {
         console.error("Falha ao iniciar Firebase:", err);
         firebaseStatusEl.textContent = "Firebase: erro de conexão";
+        if (isClientMode && !myIssuedCode) {
+          await issueUniqueTicketForClient();
+        }
       }
     }
 
     // Inicialização
-    drawQrCodeCanvas(document.getElementById("qrNormalCanvas"), TARGET_MOBILE_URL);
+    renderRealQrCode(qrCanvasEl, TARGET_CLIENT_URL);
     renderHistory();
     updateClock();
     updateFullscreenLabel();
