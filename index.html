@@ -181,23 +181,22 @@
     });
   }
 
-  // Toca som.mp3 e fala em seguida
+  // Toca som.mp3 e fala com a voz do Google (com fallback para voz local se bloqueado)
   function tocarAlerta(senha, bancada) {
     const textoFalado = `Senha ${senha}, dirija-se à bancada ${Number(bancada)}`;
 
-    function falarAgora() {
-      const temVozNativa = "speechSynthesis" in window && window.speechSynthesis.getVoices().length > 0;
-
-      if ("speechSynthesis" in window && (temVozNativa || !navigator.userAgent.includes("AFT"))) {
+    function falarComFallbackLocal() {
+      if ("speechSynthesis" in window) {
         try {
           window.speechSynthesis.cancel();
           const fala = new SpeechSynthesisUtterance(textoFalado);
           fala.lang = "pt-BR";
           window.speechSynthesis.speak(fala);
-          return;
         } catch (e) {}
       }
+    }
 
+    function falarAgora() {
       const urlVozGoogle = `https://translate.google.com/translate_tts?ie=UTF-8&tl=pt-BR&client=tw-ob&q=${encodeURIComponent(textoFalado)}`;
       try {
         if (audioVozAtual) {
@@ -205,8 +204,11 @@
           audioVozAtual.currentTime = 0;
         }
         audioVozAtual = new Audio(urlVozGoogle);
-        audioVozAtual.play().catch(() => {});
-      } catch (e) {}
+        audioVozAtual.onerror = () => falarComFallbackLocal();
+        audioVozAtual.play().catch(() => falarComFallbackLocal());
+      } catch (e) {
+        falarComFallbackLocal();
+      }
     }
 
     try {
