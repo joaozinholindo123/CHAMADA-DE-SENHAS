@@ -95,7 +95,7 @@
         <div id="qrcode"></div>
         <div class="qr-texto">
           <h2>📱 Retire sua Senha</h2>
-          <p>Aponte a câmera do celular para gerar sua senha única.</p>
+          <p>QR Code de uso único: muda assim que alguém pega senha.</p>
           <div class="fila-info" id="info-fila">Aguardando na fila: 0</div>
         </div>
       </div>
@@ -119,7 +119,7 @@
     <h2>🎟️ Sua Senha Exclusiva</h2>
     <p style="color:#94a3b8; margin-top:8px;">Acompanhe a chamada no painel da TV.</p>
     <div class="cliente-senha" id="cli-numero">...</div>
-    <p id="cli-msg" style="color:#38bdf8; font-weight:bold;">Gerando senha segura...</p>
+    <p id="cli-msg" style="color:#38bdf8; font-weight:bold;">Validando QR Code único...</p>
   </div>
 
 <script type="module">
@@ -141,6 +141,7 @@
 
   const params = new URLSearchParams(window.location.search);
   const isCliente = params.get("modo") === "cliente";
+  const tokenRecebido = params.get("token") || "";
 
   let deviceId = localStorage.getItem("device_id");
   if (!deviceId) {
@@ -148,8 +149,14 @@
     localStorage.setItem("device_id", deviceId);
   }
 
+  function gerarTokenUnico() {
+    return "qr_" + Date.now().toString(36) + "_" + Math.random().toString(36).substring(2, 10);
+  }
+
   let bancadaAtual = 1;
   let ultimaChamadaId = null;
+  let ultimoTokenRenderizado = "";
+  let qrInstance = null;
   let timerPiscar = null;
   let timerSumir = null;
   let audioVozAtual = null;
@@ -160,16 +167,36 @@
     ultimoChamado: Number(localStorage.getItem("ultimoChamado") || 0),
     historico: JSON.parse(localStorage.getItem("historico") || "[]"),
     dispositivos: {},
-    chamadaId: 0
+    chamadaId: 0,
+    qrToken: gerarTokenUnico()
   };
 
   function formatarSenha(num) {
     return "N" + String(num).padStart(3, "0");
   }
 
+  function desenharQRCode(token) {
+    if (!token || token === ultimoTokenRenderizado) return;
+    ultimoTokenRenderizado = token;
+
+    const baseUrl = window.location.href.split("?")[0];
+    const urlCliente = `${baseUrl}?modo=cliente&token=${encodeURIComponent(token)}`;
+    const container = document.getElementById("qrcode");
+    container.innerHTML = "";
+    qrInstance = new QRCode(container, {
+      text: urlCliente,
+      width: 110,
+      height: 110
+    });
+  }
+
   function atualizarUI(data) {
     const naFila = Math.max(0, (data.ultimoEmitido || 0) - (data.ultimoChamado || 0));
     document.getElementById("info-fila").textContent = `Aguardando na fila: ${naFila}`;
+
+    if (data.qrToken) {
+      desenharQRCode(data.qrToken);
+    }
 
     const ul = document.getElementById("lista-historico");
     ul.innerHTML = "";
@@ -181,7 +208,6 @@
     });
   }
 
-  // Toca som.mp3 e fala com a voz do Google (com fallback para voz local se bloqueado)
   function tocarAlerta(senha, bancada) {
     const textoFalado = `Senha ${senha}, dirija-se à bancada ${Number(bancada)}`;
 
@@ -288,39 +314,53 @@
 
     async function gerarSenhaUnica() {
       try {
-        const minhaSenha = await runTransaction(db, async (transaction) => {
+        const resultado = await runTransaction(db, async (transaction) => {
           const snap = await transaction.get(docRef);
-          let data = snap.exists() ? snap.data() : { ultimoEmitido: 0, ultimoChamado: 0, historico: [], dispositivos: {} };
+          let data = snap.exists()
+            ? snap.data()
+            : { ultimoEmitido: 0, ultimoChamado: 0, historico: [], dispositivos: {}, qrToken: "" };
+
           if (!data.dispositivos) data.dispositivos = {};
 
-          if (data.dispositivos[deviceId] && data.dispositivos[deviceId] > data.ultimoChamado) {
-            return data.dispositivos[deviceId];
+          // Se este mesmo aparelho já tem senha ativa ainda não chamada, devolve a mesma
+          if (data.dispositivos[deviceId] && data.dispositivos[deviceId] > (data.ultimoChamado || 0)) {
+            return { ok: true, numero: data.dispositivos[deviceId], reutilizada: true };
+          }
+
+          // Exige que o token do QR Code corresponda ao token ativo e não tenha sido consumido
+          if (!tokenRecebido || !data.qrToken || data.qrToken !== tokenRecebido) {
+            return { ok: false, motivo: "QR Code já utilizado ou expirado. Escaneie o novo QR Code na TV." };
           }
 
           const novoNumero = (data.ultimoEmitido || 0) + 1;
           data.ultimoEmitido = novoNumero;
           data.dispositivos[deviceId] = novoNumero;
+          // Troca imediatamente o token do QR Code para impedir que outra pessoa use o mesmo código
+          data.qrToken = gerarTokenUnico();
 
           transaction.set(docRef, data);
-          return novoNumero;
+          return { ok: true, numero: novoNumero, reutilizada: false };
         });
 
-        document.getElementById("cli-numero").textContent = formatarSenha(minhaSenha);
-        document.getElementById("cli-msg").textContent = "✅ Senha garantida! Ninguém mais recebeu este número.";
+        if (!resultado.ok) {
+          document.getElementById("cli-numero").textContent = "⚠️";
+          document.getElementById("cli-msg").textContent = resultado.motivo;
+          return;
+        }
+
+        document.getElementById("cli-numero").textContent = formatarSenha(resultado.numero);
+        document.getElementById("cli-msg").textContent = resultado.reutilizada
+          ? "✅ Você já possui esta senha ativa na fila."
+          : "✅ Senha garantida! O QR Code da TV já mudou para o próximo cliente.";
       } catch (err) {
         document.getElementById("cli-numero").textContent = "Erro";
-        document.getElementById("cli-msg").textContent = "Firebase bloqueado (" + err.code + "). Libere as regras do Firestore.";
+        document.getElementById("cli-msg").textContent = "Falha ao validar senha (" + err.code + ").";
       }
     }
     gerarSenhaUnica();
 
   } else {
-    const urlCliente = window.location.href.split("?")[0] + "?modo=cliente";
-    new QRCode(document.getElementById("qrcode"), {
-      text: urlCliente,
-      width: 110,
-      height: 110
-    });
+    desenharQRCode(estadoLocal.qrToken);
 
     const btnChamar = document.getElementById("btn-chamar");
     btnChamar.focus();
@@ -334,6 +374,11 @@
       }
 
       const data = snap.data();
+      if (!data.qrToken) {
+        data.qrToken = gerarTokenUnico();
+        setDoc(docRef, { qrToken: data.qrToken }, { merge: true }).catch(() => {});
+      }
+
       estadoLocal = { ...estadoLocal, ...data };
       atualizarUI(estadoLocal);
 
@@ -347,6 +392,16 @@
       document.getElementById("status-conexao").textContent = `🟡 Modo Local (Firebase: ${error.code})`;
     });
 
+    // Gira o QR Code a cada 12s para dificultar que alguém tire foto e compartilhe o link
+    setInterval(async () => {
+      const novoToken = gerarTokenUnico();
+      estadoLocal.qrToken = novoToken;
+      desenharQRCode(novoToken);
+      try {
+        await setDoc(docRef, { qrToken: novoToken }, { merge: true });
+      } catch (e) {}
+    }, 12000);
+
     btnChamar.addEventListener("click", async () => {
       const bStr = String(bancadaAtual).padStart(2, "0");
       const proximo = (estadoLocal.ultimoChamado || 0) + 1;
@@ -355,12 +410,14 @@
       const hora = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
       const novoHistorico = [{ senha: senhaStr, bancada: bStr, hora }, ...(estadoLocal.historico || [])].slice(0, 10);
       const novoId = Date.now();
+      const novoToken = gerarTokenUnico();
 
       estadoLocal.ultimoEmitido = emitido;
       estadoLocal.ultimoChamado = proximo;
       estadoLocal.atual = { senha: senhaStr, bancada: bStr };
       estadoLocal.historico = novoHistorico;
       estadoLocal.chamadaId = novoId;
+      estadoLocal.qrToken = novoToken;
       ultimaChamadaId = novoId;
 
       localStorage.setItem("ultimoEmitido", emitido);
@@ -387,7 +444,14 @@
     });
 
     document.getElementById("btn-reset").addEventListener("click", async () => {
-      estadoLocal = { ultimoEmitido: 0, ultimoChamado: 0, historico: [], dispositivos: {}, chamadaId: 0 };
+      estadoLocal = {
+        ultimoEmitido: 0,
+        ultimoChamado: 0,
+        historico: [],
+        dispositivos: {},
+        chamadaId: 0,
+        qrToken: gerarTokenUnico()
+      };
       localStorage.removeItem("ultimoEmitido");
       localStorage.removeItem("ultimoChamado");
       localStorage.removeItem("historico");
