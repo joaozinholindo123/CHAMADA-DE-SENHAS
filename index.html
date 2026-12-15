@@ -69,7 +69,7 @@
 
   <!-- INTERFACE DA TV -->
   <header id="tv-header">
-    <div class="status" id="status-conexao">🔌 Conectando ao Firebase...</div>
+    <div class="status" id="status-conexao">🔌 Iniciando...</div>
     <div class="controles">
       <button class="primario" id="btn-chamar" tabindex="1">📢 Chamar Próxima</button>
       <button id="btn-bancada" tabindex="2">🏪 Bancada: 01</button>
@@ -154,11 +154,32 @@
   let timerSumir = null;
   let audioVozAtual = null;
 
+  let estadoLocal = {
+    ultimoEmitido: Number(localStorage.getItem("ultimoEmitido") || 0),
+    ultimoChamado: Number(localStorage.getItem("ultimoChamado") || 0),
+    historico: JSON.parse(localStorage.getItem("historico") || "[]"),
+    dispositivos: {},
+    chamadaId: 0
+  };
+
   function formatarSenha(num) {
     return "N" + String(num).padStart(3, "0");
   }
 
-  // Campainha + Voz do Google via áudio HTML5 (sem depender de TTS nativo da TV)
+  function atualizarUI(data) {
+    const naFila = Math.max(0, (data.ultimoEmitido || 0) - (data.ultimoChamado || 0));
+    document.getElementById("info-fila").textContent = `Aguardando na fila: ${naFila}`;
+
+    const ul = document.getElementById("lista-historico");
+    ul.innerHTML = "";
+    (data.historico || []).slice(0, 6).forEach(item => {
+      const li = document.createElement("li");
+      li.className = "item-hist";
+      li.innerHTML = `<span>${item.senha}</span><span>Bancada ${item.bancada} • ${item.hora}</span>`;
+      ul.appendChild(li);
+    });
+  }
+
   function tocarAlerta(senha, bancada) {
     try {
       const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -197,7 +218,6 @@
     }, 650);
   }
 
-  // Exibir senha por 10s e piscar vermelho/branco por 3s
   function mostrarChamadaNaTV(senha, bancada) {
     const espera = document.getElementById("tela-espera");
     const box = document.getElementById("box-senha");
@@ -232,7 +252,6 @@
     }, 10000);
   }
 
-  // MODO CELULAR (QR CODE)
   if (isCliente) {
     document.body.classList.add("modo-cliente");
     document.getElementById("tv-header").style.display = "none";
@@ -263,13 +282,12 @@
         document.getElementById("cli-msg").textContent = "✅ Senha garantida! Ninguém mais recebeu este número.";
       } catch (err) {
         document.getElementById("cli-numero").textContent = "Erro";
-        document.getElementById("cli-msg").textContent = "Verifique se o Firestore está ativado no Firebase.";
+        document.getElementById("cli-msg").textContent = "Firebase bloqueado (" + err.code + "). Libere as regras do Firestore.";
       }
     }
     gerarSenhaUnica();
 
   } else {
-    // MODO TV / PAINEL
     const urlCliente = window.location.href.split("?")[0] + "?modo=cliente";
     new QRCode(document.getElementById("qrcode"), {
       text: urlCliente,
@@ -279,26 +297,18 @@
 
     const btnChamar = document.getElementById("btn-chamar");
     btnChamar.focus();
+    atualizarUI(estadoLocal);
 
     onSnapshot(docRef, (snap) => {
       document.getElementById("status-conexao").textContent = "🟢 Firebase Conectado";
       if (!snap.exists()) {
-        setDoc(docRef, { ultimoEmitido: 0, ultimoChamado: 0, historico: [], dispositivos: {}, chamadaId: 0 });
+        setDoc(docRef, estadoLocal).catch(() => {});
         return;
       }
 
       const data = snap.data();
-      const naFila = Math.max(0, (data.ultimoEmitido || 0) - (data.ultimoChamado || 0));
-      document.getElementById("info-fila").textContent = `Aguardando na fila: ${naFila}`;
-
-      const ul = document.getElementById("lista-historico");
-      ul.innerHTML = "";
-      (data.historico || []).slice(0, 6).forEach(item => {
-        const li = document.createElement("li");
-        li.className = "item-hist";
-        li.innerHTML = `<span>${item.senha}</span><span>Bancada ${item.bancada} • ${item.hora}</span>`;
-        ul.appendChild(li);
-      });
+      estadoLocal = { ...estadoLocal, ...data };
+      atualizarUI(estadoLocal);
 
       if (data.chamadaId && data.chamadaId !== ultimaChamadaId) {
         ultimaChamadaId = data.chamadaId;
@@ -306,32 +316,38 @@
           mostrarChamadaNaTV(data.atual.senha, data.atual.bancada);
         }
       }
-    }, () => {
-      document.getElementById("status-conexao").textContent = "🔴 Erro Firebase (Ative o Firestore)";
+    }, (error) => {
+      document.getElementById("status-conexao").textContent = `🟡 Modo Local (Firebase: ${error.code})`;
     });
 
     btnChamar.addEventListener("click", async () => {
       const bStr = String(bancadaAtual).padStart(2, "0");
-      await runTransaction(db, async (transaction) => {
-        const snap = await transaction.get(docRef);
-        let data = snap.exists() ? snap.data() : { ultimoEmitido: 0, ultimoChamado: 0, historico: [], dispositivos: {} };
+      const proximo = (estadoLocal.ultimoChamado || 0) + 1;
+      const emitido = Math.max(estadoLocal.ultimoEmitido || 0, proximo);
+      const senhaStr = formatarSenha(proximo);
+      const hora = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+      const novoHistorico = [{ senha: senhaStr, bancada: bStr, hora }, ...(estadoLocal.historico || [])].slice(0, 10);
+      const novoId = Date.now();
 
-        const proximo = (data.ultimoChamado || 0) + 1;
-        const emitido = Math.max(data.ultimoEmitido || 0, proximo);
-        const senhaStr = formatarSenha(proximo);
-        const hora = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+      estadoLocal.ultimoEmitido = emitido;
+      estadoLocal.ultimoChamado = proximo;
+      estadoLocal.atual = { senha: senhaStr, bancada: bStr };
+      estadoLocal.historico = novoHistorico;
+      estadoLocal.chamadaId = novoId;
+      ultimaChamadaId = novoId;
 
-        const novoHistorico = [{ senha: senhaStr, bancada: bStr, hora }, ...(data.historico || [])].slice(0, 10);
+      localStorage.setItem("ultimoEmitido", emitido);
+      localStorage.setItem("ultimoChamado", proximo);
+      localStorage.setItem("historico", JSON.stringify(novoHistorico));
 
-        transaction.set(docRef, {
-          ...data,
-          ultimoEmitido: emitido,
-          ultimoChamado: proximo,
-          atual: { senha: senhaStr, bancada: bStr },
-          historico: novoHistorico,
-          chamadaId: Date.now()
-        });
-      });
+      atualizarUI(estadoLocal);
+      mostrarChamadaNaTV(senhaStr, bStr);
+
+      try {
+        await setDoc(docRef, estadoLocal, { merge: true });
+      } catch (err) {
+        document.getElementById("status-conexao").textContent = `🟡 Modo Local (Erro Firebase: ${err.code})`;
+      }
     });
 
     document.getElementById("btn-bancada").addEventListener("click", (e) => {
@@ -344,7 +360,14 @@
     });
 
     document.getElementById("btn-reset").addEventListener("click", async () => {
-      await setDoc(docRef, { ultimoEmitido: 0, ultimoChamado: 0, historico: [], dispositivos: {}, chamadaId: 0 });
+      estadoLocal = { ultimoEmitido: 0, ultimoChamado: 0, historico: [], dispositivos: {}, chamadaId: 0 };
+      localStorage.removeItem("ultimoEmitido");
+      localStorage.removeItem("ultimoChamado");
+      localStorage.removeItem("historico");
+      atualizarUI(estadoLocal);
+      try {
+        await setDoc(docRef, estadoLocal);
+      } catch (e) {}
     });
 
     document.addEventListener("keydown", (e) => {
